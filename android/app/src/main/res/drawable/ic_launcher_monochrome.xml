@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour Nummi mark for Android 13+ themed icons (the system tints it).
+     Paths are in the same 100x100 box used by lib/brand.dart; the group scales the ring to
+     58.8% of the 72dp visible area (as on the brand board) and centres it in the 108dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.4234"
+        android:scaleY="0.4234"
+        android:translateX="32.83"
+        android:translateY="32.83">
+        <path
+            android:pathData="M4.4,50 A45.6,45.6 0 1,1 95.6,50 A45.6,45.6 0 1,1 4.4,50 Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="8.8" />
+        <path
+            android:pathData="M36,66.4 L36,34.9 M36,48 A15,15 0 0,1 66,48 L66,66.4"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="8.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

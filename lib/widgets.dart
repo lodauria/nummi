@@ -1,0 +1,478 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'format.dart';
+import 'l10n/l10n.dart';
+import 'model.dart';
+import 'theme.dart';
+
+/// Coloured circle with the category's initial.
+class Avatar extends StatelessWidget {
+  final String text;
+  final int color;
+  final double size;
+  final IconData? icon;
+  const Avatar({super.key, required this.text, required this.color, this.size = 42, this.icon});
+  @override
+  Widget build(BuildContext context) {
+    final c = Color(color);
+    final light = c.computeLuminance() > 0.6;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+      child: icon != null
+          ? Icon(icon, size: size * 0.5, color: light ? Colors.black87 : Colors.white)
+          : Text(text.isEmpty ? '?' : text.characters.first.toUpperCase(),
+              style: TextStyle(color: light ? Colors.black87 : Colors.white, fontSize: size * 0.45, fontWeight: FontWeight.w500)),
+    );
+  }
+}
+
+Widget categoryAvatar(Data d, int? categoryId, {double size = 42}) {
+  final c = d.category(categoryId);
+  final icon = switch (c?.special) {
+    SpecialCat.transfer => Icons.swap_horiz,
+    SpecialCat.openingBalance => Icons.flag_outlined,
+    SpecialCat.adjustment => Icons.tune,
+    _ => null,
+  };
+  return Avatar(text: c?.name ?? '?', color: c?.color ?? 0xFF9E9E9E, size: size, icon: c == null ? Icons.help_outline : icon);
+}
+
+class SectionCard extends StatelessWidget {
+  final String? title;
+  final Widget? trailing;
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onMore;
+  const SectionCard({super.key, this.title, this.trailing, required this.child, this.padding = const EdgeInsets.all(16), this.onMore});
+  @override
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: padding,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (title != null) ...[
+              Row(children: [
+                Expanded(child: Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                if (trailing != null) trailing!,
+              ]),
+              const SizedBox(height: 10),
+            ],
+            child,
+            if (onMore != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(onPressed: onMore, child: Text(context.l10n.fullReport)),
+              ),
+          ]),
+        ),
+      );
+}
+
+class Dot extends StatelessWidget {
+  final Color color;
+  final double size;
+  const Dot(this.color, {super.key, this.size = 10});
+  @override
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+}
+
+class EmptyState extends StatelessWidget {
+  final String? text; // default: "No data"
+  final IconData icon;
+  const EmptyState({super.key, this.text, this.icon = Icons.query_stats});
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+      child: Column(children: [
+        Icon(icon, size: 56, color: c.withValues(alpha: 0.6)),
+        const SizedBox(height: 10),
+        Text(text ?? context.l10n.noData, textAlign: TextAlign.center, style: TextStyle(color: c)),
+      ]),
+    );
+  }
+}
+
+String signedMoney(int cents, String cur) => '${cents > 0 ? '+' : ''}${fmtMoney(cents, cur)}';
+
+Color amountColor(OpType t) => t == OpType.income ? incomeColor : expenseColor;
+
+Widget amountText(Operation o, String cur, {double size = 15, bool transfer = false}) => Text(
+      '${o.type == OpType.income ? '+' : '-'}${fmtMoney(o.amountCents, cur)}',
+      style: TextStyle(fontWeight: FontWeight.w700, fontSize: size, color: transfer ? transferColor : amountColor(o.type)),
+    );
+
+/// One operation row: category avatar, title + amount, category · account, tag chips.
+class OpTile extends StatelessWidget {
+  final Data data;
+  final Operation op;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool showDate;
+  final bool planned;
+  const OpTile({super.key, required this.data, required this.op, this.onTap, this.onLongPress, this.showDate = false, this.planned = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = data.settings;
+    final cs = Theme.of(context).colorScheme;
+    final cat = data.categoryPath(op.category);
+    final title = op.title.isEmpty ? (op.category == null ? context.l10n.untitled : data.categoryName(op.category)) : op.title;
+    final first = s.categoryFirstLine ? cat : title;
+    final second = [
+      s.categoryFirstLine ? title : cat,
+      data.accountName(op.account),
+      if (showDate) fmtDate(op.date),
+    ].join(' · ');
+    return InkWell(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          categoryAvatar(data, op.category),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(first, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500))),
+                const SizedBox(width: 8),
+                amountText(op, s.currency, transfer: op.transfer != null),
+              ]),
+              const SizedBox(height: 2),
+              Row(children: [
+                if (op.recurring != null) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.repeat, size: 14, color: cs.onSurfaceVariant)),
+                if (planned) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.schedule, size: 14, color: cs.onSurfaceVariant)),
+                Expanded(child: Text(second, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13.5))),
+              ]),
+              if (!s.hideTags && op.tags.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Wrap(spacing: 6, runSpacing: 4, children: [
+                    for (final t in op.tags)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+                        child: Text('#$t', style: TextStyle(color: cs.primary, fontSize: 12)),
+                      ),
+                  ]),
+                ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Day header "giovedì 13 novembre · -45,00 €" used by grouped lists.
+class DayHeader extends StatelessWidget {
+  final DateTime date;
+  final int net;
+  final String currency;
+  const DayHeader({super.key, required this.date, required this.net, required this.currency});
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(children: [
+        Expanded(child: Text(longDate(date), style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant, fontSize: 13))),
+        Text(signedMoney(net, currency), style: TextStyle(color: net < 0 ? expenseColor : incomeColor, fontSize: 13, fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
+}
+
+/// Lists operations grouped by day.
+List<Widget> groupedOps(BuildContext context, Data d, List<Operation> ops, {void Function(Operation)? onTap, bool planned = false}) {
+  final out = <Widget>[];
+  DateTime? last;
+  for (final o in ops) {
+    if (last != o.date) {
+      last = o.date;
+      final net = ops.where((x) => x.date == o.date && x.transfer == null).fold<int>(0, (a, x) => a + x.signed);
+      out.add(DayHeader(date: o.date, net: net, currency: d.settings.currency));
+    }
+    out.add(OpTile(data: d, op: o, planned: planned, onTap: onTap == null ? null : () => onTap(o)));
+    out.add(const Divider(indent: 72));
+  }
+  return out;
+}
+
+/// Simple multi-series line chart (one value per x step).
+class LineChart extends StatelessWidget {
+  final List<(Color, List<int>)> series;
+  final List<String> xLabels;
+  final double height;
+  final String currency;
+  const LineChart({super.key, required this.series, required this.xLabels, this.height = 180, required this.currency});
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(height: height, child: CustomPaint(size: Size.infinite, painter: _LinePainter(series, xLabels, cs.outlineVariant, cs.onSurfaceVariant, currency)));
+  }
+}
+
+class _LinePainter extends CustomPainter {
+  final List<(Color, List<int>)> series;
+  final List<String> labels;
+  final Color grid;
+  final Color text;
+  final String currency;
+  _LinePainter(this.series, this.labels, this.grid, this.text, this.currency);
+
+  TextPainter _tp(String s, double size) =>
+      TextPainter(text: TextSpan(text: s, style: TextStyle(color: text, fontSize: size)), textDirection: TextDirection.ltr)..layout();
+
+  @override
+  void paint(Canvas c, Size s) {
+    var maxV = 1, minV = 0;
+    for (final (_, v) in series) {
+      for (final x in v) {
+        maxV = math.max(maxV, x);
+        minV = math.min(minV, x);
+      }
+    }
+    final top = _tp(fmtMoneyShort(maxV, currency), 10);
+    final left = top.width + 6;
+    final plot = Rect.fromLTRB(left, 6, s.width - 4, s.height - 18);
+    final gp = Paint()
+      ..color = grid
+      ..strokeWidth = 1;
+    for (var i = 0; i <= 3; i++) {
+      final y = plot.top + plot.height * i / 3;
+      c.drawLine(Offset(plot.left, y), Offset(plot.right, y), gp);
+      final v = maxV - (maxV - minV) * i / 3;
+      final tp = _tp(fmtMoneyShort(v.round(), currency), 10);
+      tp.paint(c, Offset(left - tp.width - 4, y - tp.height / 2));
+    }
+    final n = series.isEmpty ? 0 : series.first.$2.length;
+    if (n == 0) return;
+    double x(int i) => n == 1 ? plot.center.dx : plot.left + plot.width * i / (n - 1);
+    double y(int v) => plot.bottom - plot.height * (v - minV) / (maxV - minV);
+    for (final (col, values) in series) {
+      final path = Path();
+      for (var i = 0; i < values.length; i++) {
+        i == 0 ? path.moveTo(x(i), y(values[i])) : path.lineTo(x(i), y(values[i]));
+      }
+      c.drawPath(path, Paint()
+        ..color = col
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeJoin = StrokeJoin.round);
+      final fill = Path.from(path)
+        ..lineTo(x(values.length - 1), plot.bottom)
+        ..lineTo(x(0), plot.bottom)
+        ..close();
+      c.drawPath(fill, Paint()..color = col.withValues(alpha: 0.08));
+    }
+    final step = math.max(1, (n / 7).ceil());
+    for (var i = 0; i < labels.length && i < n; i += step) {
+      final tp = _tp(labels[i], 10.5);
+      tp.paint(c, Offset((x(i) - tp.width / 2).clamp(0, s.width - tp.width), s.height - 14));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+/// Ring chart of shares.
+class DonutChart extends StatelessWidget {
+  final List<(Color, int)> parts;
+  final Widget? center;
+  final double size;
+  final double stroke;
+  const DonutChart({super.key, required this.parts, this.center, this.size = 150, this.stroke = 18});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _DonutPainter(parts, Theme.of(context).colorScheme.surfaceContainerHighest, stroke), child: Center(child: center)),
+      );
+}
+
+class _DonutPainter extends CustomPainter {
+  final List<(Color, int)> parts;
+  final Color track;
+  final double stroke;
+  _DonutPainter(this.parts, this.track, this.stroke);
+  @override
+  void paint(Canvas c, Size s) {
+    final rect = Rect.fromCircle(center: s.center(Offset.zero), radius: s.width / 2 - stroke / 2);
+    final total = parts.fold<int>(0, (a, p) => a + p.$2);
+    c.drawArc(rect, 0, math.pi * 2, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = track);
+    if (total <= 0) return;
+    var start = -math.pi / 2;
+    for (final (col, v) in parts) {
+      final sweep = math.pi * 2 * v / total;
+      c.drawArc(rect, start + 0.015, math.max(sweep - 0.03, 0.001), false, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = col);
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+/// Category breakdown: donut + legend rows with share and amount.
+class CategoryBreakdown extends StatelessWidget {
+  final Data data;
+  final List<(int?, int)> rows;
+  final double donut;
+  final int maxRows;
+  const CategoryBreakdown({super.key, required this.data, required this.rows, this.donut = 120, this.maxRows = 6});
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final cur = data.settings.currency;
+    if (rows.isEmpty) return const EmptyState();
+    final total = rows.fold<int>(0, (s, e) => s + e.$2);
+    final shown = rows.take(maxRows).toList();
+    final rest = rows.skip(maxRows).fold<int>(0, (s, e) => s + e.$2);
+    return Row(children: [
+      DonutChart(
+        size: donut,
+        parts: [for (final e in rows) (Color(data.categoryColor(e.$1)), e.$2)],
+        center: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(context.l10n.total, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+          FittedBox(child: Text(fmtMoney(total, cur), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+        ]),
+      ),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(children: [
+          for (final e in shown) _row(context, Color(data.categoryColor(e.$1)), data.categoryName(e.$1), e.$2, total, cur),
+          if (rest > 0) _row(context, Colors.grey, context.l10n.other, rest, total, cur),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _row(BuildContext context, Color c, String name, int v, int total, String cur) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [
+          Dot(c),
+          const SizedBox(width: 8),
+          Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
+          Text(fmtPercent(v / total * 100), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          const SizedBox(width: 8),
+          Text(fmtMoney(v, cur), style: const TextStyle(fontWeight: FontWeight.w600)),
+        ]),
+      );
+}
+
+/// Horizontal bars (categories in period, tags).
+class HBars extends StatelessWidget {
+  final List<(String, Color, int)> rows;
+  final String currency;
+  const HBars({super.key, required this.rows, required this.currency});
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return const EmptyState();
+    final maxV = rows.map((r) => r.$3).reduce(math.max);
+    return Column(children: [
+      for (final (name, col, v) in rows)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Expanded(child: Text(name, overflow: TextOverflow.ellipsis)), Text(fmtMoney(v, currency), style: const TextStyle(fontWeight: FontWeight.w600))]),
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(value: maxV == 0 ? 0 : v / maxV, minHeight: 8, color: col, backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+/// Asks to confirm; [ok] is the confirm button (default "Delete").
+Future<bool> confirmDialog(BuildContext context, String title, String body, {String? ok, bool danger = true}) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.l10n.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: danger ? expenseColor : null, minimumSize: const Size(0, 40)),
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(ok ?? c.l10n.delete),
+        ),
+      ],
+    ),
+  );
+  return r ?? false;
+}
+
+/// Two-choice dialog; returns 0, 1 or null.
+Future<int?> choiceDialog(BuildContext context, String title, String body, String a, String b) => showDialog<int>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(c.l10n.cancel)),
+          TextButton(onPressed: () => Navigator.pop(c, 0), child: Text(a)),
+          FilledButton(onPressed: () => Navigator.pop(c, 1), style: FilledButton.styleFrom(minimumSize: const Size(0, 40)), child: Text(b)),
+        ],
+      ),
+    );
+
+class ColorChooser extends StatelessWidget {
+  final int value;
+  final ValueChanged<int> onChanged;
+  const ColorChooser({super.key, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 10, runSpacing: 10, children: [
+        for (final c in palette)
+          InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => onChanged(c),
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Color(c),
+                shape: BoxShape.circle,
+                border: c == value ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 3) : null,
+              ),
+              child: c == value ? Icon(Icons.check, color: Color(c).computeLuminance() > 0.6 ? Colors.black : Colors.white, size: 18) : null,
+            ),
+          ),
+      ]);
+}
+
+/// Period bar: ‹ title ›
+class PeriodBar extends StatelessWidget {
+  final String title;
+  final VoidCallback onPrev;
+  final VoidCallback onNext;
+  final Color? color;
+  const PeriodBar({super.key, required this.title, required this.onPrev, required this.onNext, this.color});
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).colorScheme.onSurface;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      IconButton(onPressed: onPrev, icon: Icon(Icons.chevron_left, color: c), tooltip: context.l10n.previous),
+      Text(title, style: TextStyle(color: c, fontSize: 19, fontWeight: FontWeight.w600)),
+      IconButton(onPressed: onNext, icon: Icon(Icons.chevron_right, color: c), tooltip: context.l10n.following),
+    ]);
+  }
+}

@@ -1,0 +1,118 @@
+# Nummi — mechanics sheet
+
+(Logo, colours and brand files: `branding/`.)
+
+Platform: Android app built with Flutter.
+
+## Data model
+
+| Entity | Fields |
+|---|---|
+| `Account` | `name, openingCents, openingDate, included, closed` + default account in settings |
+| `Category` | `name, parent, color, defaultType, favorite, special, order, lastUsed` |
+| `Operation` | title, type (income/expense), amount in cents, note, date, category, account, recurring order, tags (list) |
+| `RecurringOrder` | operation fields + `frequency, start, end, nextDate` |
+| `Template` | title, type, amount, note, category, account, tags |
+| `Transfer` | `from, to, …` + two linked operations |
+
+* Money in integer cents.
+* One currency for the whole app.
+* Special categories: opening balance, transfer, balance adjustment.
+* No budgets, limits or goals.
+
+## Rules and formulas
+
+* **Transfer** = an expense in the source account and an income in the target, both in the
+  Transfer category (`Data.addTransfer`).
+* **Account balance** = opening amount + operations up to the day (`accountBalance`).
+  **Total / "corrente"** = income − expense over *included* accounts, only operations dated up
+  to today (`currentBalance`).
+* **"previsto"**: the net of the planned operations (future single operations plus recurring
+  occurrences) from tomorrow to the end of the current month period. It is NOT added to the
+  current balance (`plannedNetToMonthEnd`); shown as "-" when there is nothing planned.
+* **Included accounts** filter every list and total.
+* **Month period** starts on the "first day of the month" setting (default 1); if today is before
+  it, the period began last month (`monthPeriod`). Week = locale's first day; year = calendar.
+* **Exclude transfers from statistics**: default **true** (`Data.statOps`).
+* **Recurring** (`Frequency`, 11 values): every day, week, 2 weeks, 3 weeks, month, 2, 3, 4,
+  6 months, year, 2 years; optional end date only. Due occurrences are booked at unlock / resume
+  (`materializeRecurring`); month steps keep the start day, clamped to the month end.
+* **Planned operations** = future single operations + projected occurrences of recurring orders,
+  up to 12 months ahead by default (`plannedOps`).
+* **Editing a recurring order** asks "Tutte / Solo future" (`regenerateRecurring`).
+* **Balance adjustment** books the difference in the adjustment category (`adjustBalance`).
+* **Deleting an account** removes its operations, templates and recurring orders.
+* **Deleting a category** moves its operations to "Senza categoria" and lifts its children one
+  level.
+* **Reports**: operations per day (line), account balance per day (line), category summary with
+  children rolled into parents (pie), categories in period, tags, yearly statistics per month with
+  top category (pie). Report tab + full report (week/month/year).
+* **Settings defaults**: simple date format on, first month day 1, category in first line off,
+  hide tags off, exclude transfers on, default title = category **off**, title required off,
+  planned months 12, automatic backups off (10 kept).
+* **CSV export**: UTF-8, first line = header in the app language (Italian:
+  `Data di operazione;Tipo;Titolo;Importo;Nota;Nome di categoria;Nome di categoria;Nome di conto;Etichette`),
+  then one line per operation ordered by date: `dd-MM-yyyy` ; type 0 income / 1 expense ; title
+  (never quoted) ; amount with a dot (e.g. 12.50) ; note ; category name (empty for "Senza
+  categoria") ; parent category name (empty for main categories) ; account name ; tags
+  (space-separated). Operations of special categories (transfers, opening balance, adjustments)
+  are **not** exported. Values starting with a formula character are neutralised.
+* **CSV import** reads the same layout: 8 or 9 fields, header line skipped, extra `;` in titles
+  rejoined, duplicates skipped, missing categories/parents/accounts created. Dates `dd-MM-yyyy`,
+  `dd.MM.yyyy`, `yyyy.MM.dd`, `yyyy-MM-dd`, `dd/MM/yyyy`.
+* **Default categories**: Cibo, Divertimento, Macchina, Casa, Vestiti, Elettronica, Salute e
+  bellezza, Bambini (expense) and Lavoro (income), with their subcategories; children share the
+  parent's colour. Created in the current language.
+* **UI**: tabs Operazioni / Anteprima / Riassunto / Report, side menu (Conti, Categorie, Template,
+  Senza categoria, Cronologia, Ordini ricorrenti, Operazioni programmate, Trasferimenti, Backup,
+  Importa/esporta, Impostazioni). Operation form order: amount via calculator, category,
+  Spesa/Entrata, title, tags, date, note, account, save as template, recurring + frequency + end
+  date. Category list tabs: order / A-Z / favourites / recent. Colours from the Nummi brand
+  (green `#0F7C67` bars, yellow `#F3C14E` "+" button, mint `#3FD0A7` accent in the dark theme;
+  `lib/theme.dart`).
+
+## Languages
+
+* English and Italian (Flutter gen-l10n, `lib/l10n/`). The CSV header is written in the app
+  language; the importer skips any header line.
+
+## Left out on purpose
+
+* Ads, subscriptions, sync to a developer server, web version. The only network use is the
+  optional backup to the person's own Google Drive.
+* Daily "no operations today" reminder notification: not built yet. Automatic backups exist only
+  towards Google Drive (below), not to a local folder.
+
+## Security
+
+* Data file encrypted with XChaCha20-Poly1305 (fresh 24-byte nonce per save, authenticated);
+  the 256-bit data key is random and kept in Android Keystore-backed secure storage.
+* Unlock with a **6-digit PIN** (weak PINs like 111111 / 123456 refused) or fingerprint.
+  Only an Argon2id hash of the PIN is stored (19 MiB, 2 passes, 16-byte salt).
+* The PIN is on by default and can be turned off in Impostazioni (current PIN required, with a
+  warning); then the app opens directly, the data file stays encrypted with the Keystore key.
+* 5 wrong PINs → 30 s wait, doubling every further 5 (max 1 h).
+* The PIN is asked again **as soon as the app is left** (Home, other app, screen off) — default
+  "Subito"; can be relaxed to 1, 5 or 15 minutes. File pickers, share sheet and the fingerprint
+  window don't trigger it.
+* Fingerprint: checked and prompted through Android's own APIs (MainActivity channel
+  `nummi/fingerprint`: FingerprintManager dialog on Android 6-8, system BiometricPrompt on 9+),
+  because the androidx/local_auth library reports "no hardware" on some Android 7 phones.
+  Turning it on asks for a fingerprint once.
+* FLAG_SECURE in release builds (no screenshots, hidden in recent apps); allowBackup=false +
+  data-extraction rules.
+* Backups are encrypted with a separate backup password (Argon2id + XChaCha20-Poly1305), so they
+  can be restored on another phone. Data file `nummi.vault` (header `NMV1`), backups `.nummi`
+  (header `NMB1`); backups with the older header `MFB1` (`.mfb`) are still accepted. CSV export
+  warns that it is not encrypted and guards against spreadsheet formula injection.
+* **Google Drive backup** (optional, Backup screen): Google sign-in (google_sign_in 7) with the
+  `drive.file` scope only, files in a visible "Nummi" folder, newest 10 kept. Only `NMB1` files
+  encrypted with the backup password leave the phone (Google sees the file name (with date and time) and size).
+  Two phones connected to the same account share the folder and its newest-10 retention. The
+  release build has the INTERNET permission for this; nothing goes online until Drive is connected.
+  Automatic backups: the backup password is asked once; its Argon2id key and salt are kept in
+  Keystore-backed storage (never inside the data or the backups), so each backup is just an
+  XChaCha20-Poly1305 seal. They run when the app is left, and on unlock / return if one is due
+  (data changed and every change / daily / weekly / monthly passed); no background work, since
+  the data only changes while the app is used. Settings of this phone: `drive_backup_v1` in
+  secure storage (`lib/auto_backup.dart`, `lib/drive_backup.dart`).

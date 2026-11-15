@@ -1,0 +1,949 @@
+{
+  "@@locale": "en",
+  "appTitle": "Nummi",
+  "@appTitle": {
+    "description": "App name."
+  },
+  "cancel": "Cancel",
+  "ok": "OK",
+  "delete": "Delete",
+  "edit": "Edit",
+  "next": "Next",
+  "clear": "Clear",
+  "noData": "No data",
+  "expense": "Expense",
+  "@expense": {
+    "description": "Operation type, singular."
+  },
+  "income": "Income",
+  "@income": {
+    "description": "Operation type, singular."
+  },
+  "expenses": "Expenses",
+  "@expenses": {
+    "description": "Plural / section title."
+  },
+  "incomes": "Income",
+  "@incomes": {
+    "description": "Plural / section title."
+  },
+  "balance": "Balance",
+  "total": "Total",
+  "other": "Other",
+  "@other": {
+    "description": "Chart slice grouping the smaller categories."
+  },
+  "account": "Account",
+  "category": "Category",
+  "date": "Date",
+  "name": "Name",
+  "color": "Color",
+  "tag": "Tag",
+  "template": "Template",
+  "allMasculine": "All",
+  "@allMasculine": {
+    "description": "\"All\" for accounts (masculine plural in Italian)."
+  },
+  "allFeminine": "All",
+  "@allFeminine": {
+    "description": "\"All\" for categories / operations (feminine plural in Italian)."
+  },
+  "previous": "Previous",
+  "following": "Next",
+  "@following": {
+    "description": "Tooltip of the arrow to the next period."
+  },
+  "fullReport": "FULL REPORT",
+  "dateFrom": "From date",
+  "dateTo": "To date",
+  "uncategorized": "Uncategorized",
+  "untitled": "Untitled",
+  "operationsCount": "{count, plural, =1{1 operation} other{{count} operations}}",
+  "@operationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsCount": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@accountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "language": "Language",
+  "languageSystem": "Phone language",
+  "monthsShort": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
+  "@monthsShort": {
+    "description": "12 short month names separated by |."
+  },
+  "monthsLong": "January|February|March|April|May|June|July|August|September|October|November|December",
+  "@monthsLong": {
+    "description": "12 month names separated by |, as used alone (e.g. \"November 2026\")."
+  },
+  "monthsInDate": "January|February|March|April|May|June|July|August|September|October|November|December",
+  "@monthsInDate": {
+    "description": "12 month names separated by |, as used inside a full date (see longDate)."
+  },
+  "weekdays": "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
+  "@weekdays": {
+    "description": "7 weekday names separated by |, Monday first."
+  },
+  "longDate": "{weekday}, {month} {day}, {year}",
+  "@longDate": {
+    "description": "Day header of the operation lists, e.g. \"Thursday, November 13, 2026\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "monthYear": "{month} {year}",
+  "@monthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "frequencyDaily": "Every day",
+  "frequencyWeekly": "Every week",
+  "frequencyTwoWeeks": "Every two weeks",
+  "frequencyThreeWeeks": "Every three weeks",
+  "frequencyMonthly": "Once a month",
+  "frequencyTwoMonths": "Every two months",
+  "frequencyThreeMonths": "Every three months",
+  "frequencyFourMonths": "Every four months",
+  "frequencySixMonths": "Every six months",
+  "frequencyYearly": "Every year",
+  "frequencyTwoYears": "Every two years",
+  "sortDateDesc": "Date (newest first)",
+  "sortDateAsc": "Date (oldest first)",
+  "sortAmountDesc": "Amount (high to low)",
+  "sortAmountAsc": "Amount (low to high)",
+  "sortTitleAz": "Title A→Z",
+  "sortTitleZa": "Title Z→A",
+  "sortCategoryAz": "Category A→Z",
+  "sortCategoryZa": "Category Z→A",
+  "defaultAccountName": "Personal account",
+  "@defaultAccountName": {
+    "description": "Name of the account created at first run."
+  },
+  "specialTransfer": "Transfer",
+  "@specialTransfer": {
+    "description": "Built-in category of transfers between accounts."
+  },
+  "specialOpeningBalance": "Opening balance",
+  "@specialOpeningBalance": {
+    "description": "Built-in category."
+  },
+  "specialAdjustment": "Balance adjustment",
+  "@specialAdjustment": {
+    "description": "Built-in category, and title of the operation added by \"Adjust balance\"."
+  },
+  "transferTitle": "From: {from} to: {to}",
+  "@transferTitle": {
+    "description": "Title of a transfer without its own title.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultCategory1": "Food",
+  "@defaultCategory1": {
+    "description": "Default category 1, created at first run."
+  },
+  "defaultCategory1Subs": "Supermarket|Restaurant|Daily shopping",
+  "@defaultCategory1Subs": {
+    "description": "Subcategories of default category 1, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory2": "Entertainment",
+  "@defaultCategory2": {
+    "description": "Default category 2, created at first run."
+  },
+  "defaultCategory2Subs": "Cinema and theater|Nightclub|Bar|Holidays|Concerts|Games|Travel",
+  "@defaultCategory2Subs": {
+    "description": "Subcategories of default category 2, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory3": "Car",
+  "@defaultCategory3": {
+    "description": "Default category 3, created at first run."
+  },
+  "defaultCategory3Subs": "Fuel|Repairs|Depreciation|Insurance|Inspection|Car wash|Accessories",
+  "@defaultCategory3Subs": {
+    "description": "Subcategories of default category 3, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory4": "Home",
+  "@defaultCategory4": {
+    "description": "Default category 4, created at first run."
+  },
+  "defaultCategory4Subs": "Electricity|Water|Gas|Heating|Rent|Mortgage/loan|Insurance|Internet|TV|Phone|Furniture|Repairs|Cleaning products",
+  "@defaultCategory4Subs": {
+    "description": "Subcategories of default category 4, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory5": "Clothes",
+  "@defaultCategory5": {
+    "description": "Default category 5, created at first run."
+  },
+  "defaultCategory5Subs": "Pants|Shoes|Sweaters|Shirts|Jackets|T-shirts|Jewelry|Underwear",
+  "@defaultCategory5Subs": {
+    "description": "Subcategories of default category 5, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory6": "Electronics",
+  "@defaultCategory6": {
+    "description": "Default category 6, created at first run."
+  },
+  "defaultCategory6Subs": "Computer|Tablet|Phone|TV|Printer|Camera|Games|Accessories",
+  "@defaultCategory6Subs": {
+    "description": "Subcategories of default category 6, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory7": "Health and beauty",
+  "@defaultCategory7": {
+    "description": "Default category 7, created at first run."
+  },
+  "defaultCategory7Subs": "Cosmetics|Perfumes|Hairdresser|Beautician|Tanning|Medicines|Supplements",
+  "@defaultCategory7Subs": {
+    "description": "Subcategories of default category 7, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory8": "Children",
+  "@defaultCategory8": {
+    "description": "Default category 8, created at first run."
+  },
+  "defaultCategory8Subs": "Toys|Clothes|School|Pocket money",
+  "@defaultCategory8Subs": {
+    "description": "Subcategories of default category 8, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory9": "Work",
+  "@defaultCategory9": {
+    "description": "Default category 9, created at first run."
+  },
+  "defaultCategory9Subs": "Salary|Bonus|Other",
+  "@defaultCategory9Subs": {
+    "description": "Subcategories of default category 9, separated by |. Keep the same order in every language."
+  },
+  "demoCreditCard": "Credit card",
+  "demoSavings": "Savings",
+  "demoWeeklyShopping": "Weekly shopping",
+  "demoFuel": "Fuel",
+  "demoCinema": "Cinema",
+  "demoPowerBill": "Electricity bill",
+  "demoPizzeria": "Pizzeria",
+  "demoRunningShoes": "Running shoes",
+  "demoPharmacy": "Pharmacy",
+  "demoCleaning": "Cleaning products",
+  "demoSupermarket": "Supermarket",
+  "demoFiber": "Fiber internet",
+  "demoSalary": "Salary",
+  "demoRent": "Rent",
+  "demoSetAside": "Set aside",
+  "demoStreaming": "Streaming",
+  "demoCoffee": "Coffee",
+  "demoTagCar": "car",
+  "@demoTagCar": {
+    "description": "Sample tag (one word, lower case)."
+  },
+  "demoTagLeisure": "leisure",
+  "@demoTagLeisure": {
+    "description": "Sample tag (one word, lower case)."
+  },
+  "demoTagBills": "bills",
+  "@demoTagBills": {
+    "description": "Sample tag (one word, lower case)."
+  },
+  "tooManyAttempts": "Too many attempts. Try again in {seconds} s.",
+  "@tooManyAttempts": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "wrongPinAttemptsLeft": "{count, plural, =1{Wrong PIN (1 attempt left before the wait).} other{Wrong PIN ({count} attempts left before the wait).}}",
+  "@wrongPinAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wrongPin": "Wrong PIN.",
+  "fingerprintNotRecognized": "Fingerprint not recognized or cancelled.",
+  "fingerprintUnavailable": "Fingerprint not available ({error}). Use the PIN.",
+  "@fingerprintUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockNummi": "Unlock Nummi",
+  "@unlockNummi": {
+    "description": "Title of the fingerprint prompt at unlock."
+  },
+  "fingerprintTouchSensor": "Touch the fingerprint sensor",
+  "@fingerprintTouchSensor": {
+    "description": "Fingerprint prompt."
+  },
+  "fingerprintUsePin": "Use PIN",
+  "@fingerprintUsePin": {
+    "description": "Fingerprint prompt button."
+  },
+  "fingerprintRetry": "Fingerprint not recognized, try again",
+  "@fingerprintRetry": {
+    "description": "Fingerprint prompt."
+  },
+  "dataKeyMismatch": "The data file doesn't match this phone's key.",
+  "invalidDataFile": "Invalid data file: {error}",
+  "@invalidDataFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringBooked": "{count, plural, =1{1 recurring operation booked} other{{count} recurring operations booked}}",
+  "@recurringBooked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockedForInactivity": "Locked after inactivity",
+  "saveFailed": "Saving failed: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notAvailableInDemo": "Not available in demo mode.",
+  "currentPinWrong": "The current PIN is not correct.",
+  "noFingerprintEnrolled": "No fingerprint enrolled on the phone: add one in the Android settings.",
+  "confirmFingerprintToUse": "Confirm your fingerprint to use it in Nummi",
+  "corruptTooShort": "file too short",
+  "@corruptTooShort": {
+    "description": "Detail of an invalid file."
+  },
+  "corruptUnknownFormat": "unknown format",
+  "@corruptUnknownFormat": {
+    "description": "Detail of an invalid file."
+  },
+  "corruptNotBackup": "not a Nummi backup",
+  "@corruptNotBackup": {
+    "description": "Detail of an invalid file."
+  },
+  "csvHeader": "Operation date;Type;Title;Amount;Note;Category name;Category name;Account name;Tags",
+  "@csvHeader": {
+    "description": "First line of exported CSV files: 9 column names separated by \";\" (the category name is repeated on purpose: category, then main category)."
+  },
+  "csvColumns": "date, type (0 = income, 1 = expense), title, amount, note, category, main category, account, tags",
+  "tabOperations": "Operations",
+  "tabOverview": "Overview",
+  "tabSummary": "Summary",
+  "tabReports": "Reports",
+  "filter": "Filter",
+  "filterOperations": "Filter operations",
+  "exitDemo": "Exit demo",
+  "lockNow": "Lock now",
+  "newOperation": "New operation",
+  "demoBanner": "Demo mode: sample data, not saved.",
+  "balanceCurrent": "current",
+  "@balanceCurrent": {
+    "description": "Label of the current balance in the bottom strip."
+  },
+  "balancePlanned": "planned by month end",
+  "@balancePlanned": {
+    "description": "Label of the net of planned operations to the end of the month."
+  },
+  "demoMode": "Demo mode",
+  "encryptedOnPhone": "Data encrypted on the phone",
+  "accountsIncluded": "{included} of {total} included · {balance}",
+  "@accountsIncluded": {
+    "placeholders": {
+      "included": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "menuHome": "Home",
+  "accounts": "Accounts",
+  "categories": "Categories",
+  "templates": "Templates",
+  "history": "History",
+  "recurringOrders": "Recurring orders",
+  "plannedOperations": "Planned operations",
+  "transfers": "Transfers",
+  "backup": "Backup",
+  "importExport": "Import and export",
+  "settings": "Settings",
+  "about": "About",
+  "enterPin": "Enter the PIN",
+  "onboardingTitle1": "Do you know where\nyour money goes?",
+  "onboardingText1": "Record expenses and income in a few seconds, with the built-in calculator.",
+  "onboardingTitle2": "Keep an eye on spending\nand stay in the black",
+  "onboardingText2": "Accounts, categories, recurring orders and planned operations.",
+  "onboardingTitle3": "Analyze the statistics\nand read the reports",
+  "onboardingText3": "Monthly and yearly summaries, charts by category and tag.",
+  "wrongPasswordOrDamaged": "Wrong password or damaged file.",
+  "invalidFile": "Invalid file: {error}",
+  "@invalidFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotReadFile": "Can't read the file: {error}",
+  "@cannotReadFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "getStarted": "Get started",
+  "restoreABackup": "Restore a backup",
+  "tryWithSampleData": "Try with sample data",
+  "initialSettings": "Initial settings",
+  "selectCurrency": "Select your currency",
+  "mainAccountName": "Main account name",
+  "moreAccountsHint": "You can add more accounts (for example the credit card) from the “Accounts” menu.",
+  "createPin": "Create a {length}-digit PIN",
+  "@createPin": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatPin": "Repeat the PIN",
+  "backupReadCreatePin": "Backup read: {operations} in {accounts}. Now create the PIN to open the app on this phone.",
+  "@backupReadCreatePin": {
+    "description": "{operations} and {accounts} come from operationsCount and accountsCount.",
+    "placeholders": {
+      "operations": {
+        "type": "String"
+      },
+      "accounts": {
+        "type": "String"
+      }
+    }
+  },
+  "pinIntro": "You'll need it to open the app. It protects and encrypts your data.",
+  "pinTooEasy": "PIN too easy: avoid repeated or sequential digits.",
+  "pinsDontMatch": "The PINs don't match. Try again.",
+  "unlockWithFingerprintQuestion": "Unlock with your fingerprint?",
+  "pinAlwaysWorks": "You can always use the PIN too.",
+  "confirmFingerprintForNummi": "Confirm your fingerprint for Nummi",
+  "useFingerprint": "Use fingerprint",
+  "pinOnly": "PIN only",
+  "noOperationsMatchFilter": "No operations match the filter.",
+  "welcomeAddOperation": "Welcome!\nTap the + button to add an operation.",
+  "filterActive": "Filter active",
+  "noDataFutureYears": "No data for future years",
+  "yearTitle": "Year {year}",
+  "@yearTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "yearTotals": "Income {income}  ·  Expenses {expenses}",
+  "@yearTotals": {
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "expenses": {
+        "type": "String"
+      }
+    }
+  },
+  "mostSpentOn": "Most spent on ",
+  "@mostSpentOn": {
+    "description": "Followed by a category avatar and name."
+  },
+  "reportOperations": "Operations report",
+  "reportBalance": "Balance report",
+  "reportCategoriesInPeriod": "Categories in the period",
+  "reportTags": "Tags report",
+  "expensesByCategory": "Expenses by category",
+  "incomeByCategory": "Income by category",
+  "tagsExpenses": "Tags (expenses)",
+  "periodStart": "Start of period",
+  "periodEnd": "End of period",
+  "addTagsHint": "Add tags to operations to see them here.",
+  "week": "Week",
+  "month": "Month",
+  "year": "Year",
+  "invalidAmount": "Invalid amount",
+  "amountNegative": "The amount can't be negative",
+  "createAccountFirst": "Create an account first.",
+  "noTemplatesShort": "No templates. Tick “Save as template” in an operation.",
+  "amountZero": "The amount can't be 0.",
+  "titleEmpty": "The title can't be empty.",
+  "editingRecurringTitle": "You're editing a recurring order",
+  "editingRecurringBody": "Apply the changes to all the operations already booked or only to the next ones?",
+  "applyToFutureOnly": "Only future",
+  "futureOperationNotice": "Operation with a future date: you’ll find it in “Planned operations” until that day.",
+  "operationAdded": "Operation added",
+  "operationSaved": "Operation saved",
+  "titleOrCategoryRequired": "Enter at least a title or a category.",
+  "templateCreated": "Template created",
+  "deleteRecurringTitle": "Delete the recurring order?",
+  "deleteRecurringBody": "Also delete the operations already booked?",
+  "deleteAll": "Delete all",
+  "keepBooked": "Keep booked ones",
+  "deleteOperationTitle": "Delete the operation?",
+  "cannotBeUndone": "This can't be undone.",
+  "newTemplate": "New template",
+  "recurringOrder": "Recurring order",
+  "editOperation": "Edit operation",
+  "selectCategory": "Select category",
+  "enterTitle": "Enter title",
+  "addTags": "Add tags",
+  "startDate": "Start date",
+  "enterNote": "Enter note",
+  "saveAsTemplate": "Save as template",
+  "frequency": "Frequency",
+  "endDate": "End date",
+  "noEndDate": "No end date",
+  "noEndDateInline": "no end date",
+  "@noEndDateInline": {
+    "description": "Same as noEndDate, inside a sentence."
+  },
+  "templateZeroAmountHint": "If the amount changes every time leave it at 0: you’ll enter it when you use the template.",
+  "twoAccountsNeeded": "You need at least two accounts for a transfer.",
+  "chooseDifferentAccounts": "Choose two different accounts.",
+  "newTransfer": "New transfer",
+  "editTransfer": "Edit transfer",
+  "deleteTransferTitle": "Delete the transfer?",
+  "deleteTransferBody": "Both linked operations will be removed.",
+  "fromAccount": "From account",
+  "toAccount": "To account",
+  "searchCategory": "Search category",
+  "orderOwn": "Order",
+  "@orderOwn": {
+    "description": "Tooltip: categories in their own order."
+  },
+  "orderAz": "A-Z",
+  "favorites": "Favorites",
+  "recent": "Recent",
+  "favoritesHint": "Tap the star of a category to have it here.",
+  "enterName": "Enter a name.",
+  "categoryExists": "A category with this name already exists.",
+  "newCategory": "New category",
+  "editCategory": "Edit category",
+  "mainCategory": "Main category",
+  "noneMainCategory": "None (main category)",
+  "defaultOperationType": "Default type of operations",
+  "deleteCategoryTitle": "Delete the category?",
+  "deleteCategoryBody": "Its operations will stay, “uncategorized”. Subcategories move up one level.",
+  "addAccount": "Add account",
+  "accountsHint": "Tick the accounts to include in lists, totals and reports.",
+  "accountClosed": "closed",
+  "setDefaultAccount": "Set as default account",
+  "reopen": "Reopen",
+  "close": "Close",
+  "adjustBalance": "Adjust balance",
+  "keepOneAccount": "At least one account must remain.",
+  "deleteAccountTitle": "Delete the account?",
+  "deleteAccountBody": "{count, plural, =0{The linked transfers and recurring orders will be deleted too.} =1{Its operation and the linked transfers and recurring orders will be deleted too.} other{Its {count} operations and the linked transfers and recurring orders will be deleted too.}}",
+  "@deleteAccountBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "negativeBalanceTitle": "Negative balance?",
+  "negativeBalanceBody": "Is the actual balance you entered negative?",
+  "yesNegative": "Yes, negative",
+  "adjustBalanceBody": "Recorded balance: {recorded}\nActual balance: {actual}\nAn operation of {difference} will be added.",
+  "@adjustBalanceBody": {
+    "placeholders": {
+      "recorded": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "adjust": "Adjust",
+  "newAccount": "New account",
+  "editAccount": "Edit account",
+  "openingAmount": "Opening amount",
+  "negative": "Negative",
+  "openingDate": "Opening date",
+  "currentBalance": "Current balance",
+  "noTemplatesLong": "No templates.\nTap + to create one, or tick “Save as template” when you add an operation.",
+  "deleteTemplateTitle": "Delete the template?",
+  "deleteTemplateBody": "Operations already created don't change.",
+  "noPlannedOperations": "{months, plural, =1{No operations planned in the next month.} other{No operations planned in the next {months} months.}}",
+  "@noPlannedOperations": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "allCategorized": "All operations have a category.",
+  "plannedSummary": "{months, plural, =1{Next month} other{Next {months} months}} · income {income} · expenses {expenses}",
+  "@plannedSummary": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expenses": {
+        "type": "String"
+      }
+    }
+  },
+  "uncategorizedCount": "{count, plural, =1{1 uncategorized operation} other{{count} uncategorized operations}}",
+  "@uncategorizedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sort": "Sort",
+  "historyFilter": "History – filter",
+  "periodLabel": "Period: {from} {to}",
+  "@periodLabel": {
+    "description": "{from} is periodFromStart or periodFromDate, {to} is periodToToday or periodToDate.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodFromStart": "from the start",
+  "periodFromDate": "from {date}",
+  "@periodFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "periodToToday": "to today",
+  "periodToDate": "to {date}",
+  "@periodToDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryLabel": "Category: {name}",
+  "@categoryLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLabel": "Account: {name}",
+  "@accountLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "textFilter": "Text (title, note, category)",
+  "criteria": "Criteria",
+  "amountFrom": "Amount from",
+  "amountTo": "Amount to",
+  "noRecurringOrders": "No recurring orders.\nTick “Recurring order” when you add an operation.",
+  "recurringEnded": "Ended",
+  "nextRun": "Next run: {date}",
+  "@nextRun": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noTransfers": "No transfers between accounts.",
+  "saveFileTitle": "Save {name}",
+  "@saveFileTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedFile": "Saved: {name}",
+  "@savedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "operationFailed": "Operation failed: {error}",
+  "@operationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPassword": "Backup password",
+  "backupPasswordHint": "The backup is encrypted: without this password nobody can read it, not even you. Keep it safe.",
+  "password": "Password",
+  "repeatPassword": "Repeat the password",
+  "passwordMinLength": "At least {length} characters.",
+  "@passwordMinLength": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordsDontMatch": "The passwords don't match.",
+  "restoreBackupQuestion": "Restore the backup?",
+  "restoreBackupReplaces": "The current data will be replaced by the backup's.",
+  "restore": "Restore",
+  "backupRestored": "Backup restored",
+  "createBackup": "Create backup",
+  "createBackupText": "A complete, encrypted copy of your data, protected by a password you choose.",
+  "saveToFolder": "Save to a folder",
+  "createAndSend": "Create and send",
+  "restoreBackup": "Restore backup",
+  "restoreBackupText": "Choose a Nummi backup file (.nummi). Backups (.mfb) made before the name change work too. The current data will be replaced.",
+  "chooseFile": "Choose file",
+  "backupNotInDemo": "Backup is not available in demo mode.",
+  "exportCsvQuestion": "Export to CSV?",
+  "exportCsvWarning": "The CSV file is NOT encrypted: whoever receives it can read the operations. Share it only with people you trust.",
+  "export": "Export",
+  "import": "Import",
+  "allIncludedAccounts": "All included accounts",
+  "exportInfo": "{operations} · columns separated by “;”: {columns}. Transfers and opening balances are not exported.",
+  "@exportInfo": {
+    "description": "{operations} comes from operationsCount, {columns} from csvColumns.",
+    "placeholders": {
+      "operations": {
+        "type": "String"
+      },
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "exportToFolder": "Export to a folder",
+  "exportAndSend": "Export and send",
+  "importInfo": "Import a CSV file exported by this app or with the same layout. Columns separated by “;”: {columns}. Missing categories, main categories and accounts are created; rows already present are skipped. Transfers and opening balances are not in the file: add them by hand or set the accounts’ opening balance.",
+  "@importInfo": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseCsvFile": "Choose CSV file",
+  "preview": "Preview",
+  "validRows": "Valid rows: {count}",
+  "@validRows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidRows": "Invalid rows: {count}",
+  "@invalidRows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateRows": "Already present (skipped): {count}",
+  "@duplicateRows": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "importedOperations": "{count, plural, =1{Imported 1 operation} other{Imported {count} operations}}",
+  "@importedOperations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "currentPin": "Current PIN",
+  "newPin": "New {length}-digit PIN",
+  "@newPin": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatNewPin": "Repeat the new PIN",
+  "pinUpdated": "PIN updated",
+  "disablePinQuestion": "Turn off the PIN?",
+  "disablePinWarning": "The app will open without asking anything: anyone with your unlocked phone will be able to see your data. The data stays encrypted in the phone memory anyway.",
+  "turnOff": "Turn off",
+  "pinTurnedOff": "PIN turned off",
+  "pinTurnedOn": "PIN turned on",
+  "general": "General",
+  "currency": "Currency",
+  "firstDayOfMonth": "First day of the month",
+  "firstDayOfMonthHint": "Useful if you get paid mid-month",
+  "theme": "Theme",
+  "mainScreen": "Main screen",
+  "categoryFirstLine": "Category on the first line",
+  "hideTags": "Hide tags",
+  "excludeTransfers": "Exclude transfers from statistics",
+  "titleFromCategory": "Title = category name if empty",
+  "titleRequired": "Title required",
+  "monthsAhead": "Months ahead to show",
+  "security": "Security",
+  "requirePin": "Require the PIN",
+  "pinOnText": "On: the PIN (or fingerprint) is needed to open the app",
+  "pinOffText": "Off: anyone with the unlocked phone can open the app",
+  "changePin": "Change PIN",
+  "fingerprintUnlock": "Fingerprint unlock",
+  "turnOnPinFirst": "Turn on the PIN first",
+  "pinStillValid": "The PIN always works too",
+  "noFingerprintSettingsHint": "No fingerprint enrolled on the phone: add one in Android Settings › Security, then come back here",
+  "askPinAgain": "Ask for the PIN again",
+  "askPinAgainHint": "When you leave the app, lock the phone or don't use it",
+  "immediately": "Immediately",
+  "afterMinutes": "After {minutes} min",
+  "@afterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "securityInfo": "Data is encrypted (XChaCha20-Poly1305) with a key kept by the phone (Android Keystore). The PIN is not stored: only an Argon2id hash of it is kept. After 5 wrong PINs the app waits 30 s, then longer and longer. No ads. The app goes online only if you connect Google Drive, and only to save and restore backups, encrypted with your backup password, on your Google Drive.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutText": "Personal finance app that works like a classic expense manager: operations, accounts, categories with subcategories, templates, recurring orders, planned operations, transfers, reports, backup and CSV. Everything stays on the phone, encrypted, with optional encrypted backups on your Google Drive.",
+  "googleDrive": "Google Drive",
+  "driveBackupText": "Keep encrypted copies of your data in a \"Nummi\" folder on your Google Drive. Nummi can only see the files it creates there.",
+  "connectDrive": "Connect Google Drive",
+  "disconnectDrive": "Disconnect",
+  "disconnectDriveQuestion": "Disconnect Google Drive?",
+  "disconnectDriveText": "Automatic backups stop. The backups already on Drive stay there.",
+  "driveConnectedAs": "Connected as {email}",
+  "@driveConnectedAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "driveNotConnected": "Not connected",
+  "automaticBackup": "Automatic backup",
+  "automaticBackupHint": "When you leave the app, if your data changed",
+  "driveAutoOff": "Automatic backup off",
+  "backupFrequency": "Frequency",
+  "freqEveryChange": "At every change",
+  "freqDaily": "Daily",
+  "freqWeekly": "Weekly",
+  "freqMonthly": "Monthly",
+  "backUpNow": "Back up now",
+  "lastBackupAt": "Last backup: {when}",
+  "@lastBackupAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "noDriveBackupYet": "No backup on Drive yet",
+  "driveNoConnection": "no internet connection",
+  "driveError": "Google Drive: {error}",
+  "@driveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "driveLastAttemptFailed": "Last attempt failed: {error}. Nummi tries again next time.",
+  "@driveLastAttemptFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "driveReconnect": "Google refused the access: connect Google Drive again",
+  "reconnectDrive": "Reconnect",
+  "restoreFromDrive": "Restore from Google Drive",
+  "chooseDriveBackup": "Choose a backup",
+  "noDriveBackups": "No backups in the Nummi folder on Drive",
+  "sizeKb": "{size} KB",
+  "@sizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBackupPassword": "Change backup password",
+  "backupPasswordChanged": "The next backups use the new password",
+  "driveBackupDone": "Backup saved to Google Drive",
+  "driveBackupSettings": "Google Drive backup",
+  "enableDriveAfterRestoreQuestion": "Turn on automatic backup?",
+  "enableDriveAfterRestoreText": "Nummi will keep backing up to this Google Drive with the password you just used.",
+  "turnOn": "Turn on",
+  "driveBusy": "A backup is already in progress",
+  "driveRevokeFailed": "Disconnected on this phone. To remove Nummi's access completely, open your Google account › Security › Third-party access.",
+  "driveAutoNotEnabled": "Automatic backup could not be turned on: turn it on from Backup"
+}
