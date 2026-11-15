@@ -73,7 +73,10 @@ Platform: Android app built with Flutter.
   Senza categoria, Cronologia, Ordini ricorrenti, Operazioni programmate, Trasferimenti, Backup,
   Importa/esporta, Impostazioni). Operation form order: amount via calculator, category,
   Spesa/Entrata, title, tags, date, note, account, save as template, recurring + frequency + end
-  date. Category list tabs: order / A-Z / favourites / recent. Colours from the Nummi brand
+  date. Category list tabs: order / A-Z / favourites / recent. When picking a category, the
+  order tab shows only main categories; tapping one opens its subcategories (one at a time),
+  with a first "(generica)" row to pick the main category itself. Searching, and the Categorie
+  screen, show the whole tree. Colours from the Nummi brand
   (green `#0F7C67` bars, yellow `#F3C14E` "+" button, mint `#3FD0A7` accent in the dark theme;
   `lib/theme.dart`).
 

@@ -614,22 +614,35 @@ class _CategoryListState extends State<CategoryList> {
   CatOrder order = CatOrder.tree;
   String q = '';
 
+  /// Main category whose subcategories are shown. When picking, the own-order tab starts with
+  /// only the main categories; tapping one opens its subcategories (one at a time), and its
+  /// first row picks the main category itself. Searching and the categories screen show all.
+  int? open;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final d = widget.state.data;
     final all = d.categories.where((c) => c.special == SpecialCat.none).toList();
+    final collapsed = order == CatOrder.tree && !widget.manage && q.isEmpty;
     List<Category> list;
     switch (order) {
       case CatOrder.tree:
-        list = [];
-        for (final p in d.children(null)) {
-          list.add(p);
-          list.addAll(d.children(p.id));
-        }
+        var parents = d.children(null);
         if (widget.preferred != null) {
           // the categories of the operation's type first
-          list = [...list.where((c) => c.defaultType == widget.preferred), ...list.where((c) => c.defaultType != widget.preferred)];
+          parents = [...parents.where((c) => c.defaultType == widget.preferred), ...parents.where((c) => c.defaultType != widget.preferred)];
+        }
+        list = [];
+        for (final p in parents) {
+          list.add(p);
+          final subs = d.children(p.id);
+          if (!collapsed) {
+            list.addAll(subs);
+          } else if (open == p.id && subs.isNotEmpty) {
+            list.add(p); // the "(generica)" row
+            list.addAll(subs);
+          }
         }
       case CatOrder.az:
         list = [...all]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
@@ -663,7 +676,18 @@ class _CategoryListState extends State<CategoryList> {
                 itemCount: list.length,
                 itemBuilder: (_, i) {
                   final c = list[i];
-                  final child = order == CatOrder.tree && c.parent != null;
+                  // the main category repeated right under itself: picks it without a subcategory
+                  final general = collapsed && i > 0 && list[i - 1].id == c.id;
+                  final child = order == CatOrder.tree && (c.parent != null || general);
+                  final expandable = collapsed && !general && c.parent == null && d.children(c.id).isNotEmpty;
+                  if (general) {
+                    return ListTile(
+                      contentPadding: const EdgeInsets.only(left: 48, right: 8),
+                      leading: categoryAvatar(d, c.id, size: 32),
+                      title: Text(l.categoryGeneral(c.name)),
+                      onTap: () => widget.onPick(c),
+                    );
+                  }
                   return ListTile(
                     contentPadding: EdgeInsets.only(left: child ? 48 : 16, right: 8),
                     leading: categoryAvatar(d, c.id, size: child ? 32 : 40),
@@ -679,9 +703,10 @@ class _CategoryListState extends State<CategoryList> {
                           setState(() {});
                         },
                       ),
+                      if (expandable) Icon(open == c.id ? Icons.expand_less : Icons.expand_more),
                       if (widget.manage) IconButton(tooltip: l.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => openCategoryForm(context, widget.state, existing: c)),
                     ]),
-                    onTap: () => widget.onPick(c),
+                    onTap: expandable ? () => setState(() => open = open == c.id ? null : c.id) : () => widget.onPick(c),
                   );
                 },
               ),

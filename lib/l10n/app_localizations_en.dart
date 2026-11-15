@@ -827,6 +827,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchCategory => 'Search category';
 
   @override
+  String categoryGeneral(String name) {
+    return '$name (general)';
+  }
+
+  @override
   String get orderOwn => 'Order';
 
   @override

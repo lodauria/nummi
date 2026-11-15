@@ -549,6 +549,15 @@
   "fromAccount": "From account",
   "toAccount": "To account",
   "searchCategory": "Search category",
+  "categoryGeneral": "{name} (general)",
+  "@categoryGeneral": {
+    "description": "Picks a main category without a subcategory, as the first row of its open subcategories",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "orderOwn": "Order",
   "@orderOwn": {
     "description": "Tooltip: categories in their own order."

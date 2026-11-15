@@ -831,6 +831,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchCategory => 'Cerca categoria';
 
   @override
+  String categoryGeneral(String name) {
+    return '$name (generica)';
+  }
+
+  @override
   String get orderOwn => 'Ordine';
 
   @override

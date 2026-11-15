@@ -1556,6 +1556,12 @@ abstract class AppLocalizations {
   /// **'Search category'**
   String get searchCategory;
 
+  /// Picks a main category without a subcategory, as the first row of its open subcategories
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (general)'**
+  String categoryGeneral(String name);
+
   /// Tooltip: categories in their own order.
   ///
   /// In en, this message translates to:

@@ -243,6 +243,7 @@
   "fromAccount": "Dal conto",
   "toAccount": "Al conto",
   "searchCategory": "Cerca categoria",
+  "categoryGeneral": "{name} (generica)",
   "orderOwn": "Ordine",
   "orderAz": "A-Z",
   "favorites": "Preferite",
