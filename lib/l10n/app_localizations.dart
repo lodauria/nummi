@@ -254,6 +254,18 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get following;
 
+  /// No description provided for @chooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose month'**
+  String get chooseMonth;
+
+  /// No description provided for @currentMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Current month'**
+  String get currentMonth;
+
   /// No description provided for @fullReport.
   ///
   /// In en, this message translates to:

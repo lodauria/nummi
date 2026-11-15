@@ -353,6 +353,7 @@ class _FullReportScreenState extends State<FullReportScreen> {
 
   void shift(int dir) => setState(() {
         if (dir > 0 && !period.hasNextUpTo(today())) return;
+        if (dir < 0 && !period.hasPreviousFrom(widget.state.data.firstOperationDate())) return;
         anchor = switch (range) {
           RangeKind.week => anchor.add(Duration(days: 7 * dir)),
           RangeKind.month => dir > 0 ? period.end.add(const Duration(days: 1)) : period.start.subtract(const Duration(days: 1)),
@@ -434,7 +435,13 @@ class _FullReportScreenState extends State<FullReportScreen> {
           selected: {range},
           onSelectionChanged: (s) => setState(() => range = s.first),
         ),
-        Center(child: PeriodBar(title: title, onPrev: () => shift(-1), onNext: p.hasNextUpTo(today()) ? () => shift(1) : null)),
+        Center(
+          child: PeriodBar(
+            title: title,
+            onPrev: p.hasPreviousFrom(d.firstOperationDate()) ? () => shift(-1) : null,
+            onNext: p.hasNextUpTo(today()) ? () => shift(1) : null,
+          ),
+        ),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: content)),
       ]),
     );

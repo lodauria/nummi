@@ -462,17 +462,28 @@ class ColorChooser extends StatelessWidget {
 /// Period bar: ‹ title ›
 class PeriodBar extends StatelessWidget {
   final String title;
-  final VoidCallback onPrev;
-  /// Null on the current period: the next arrow is shown faded and does nothing.
+  /// Null on the first / current period: that arrow is shown faded and does nothing.
+  final VoidCallback? onPrev;
   final VoidCallback? onNext;
+  /// When set, the title can be tapped (it looks the same), e.g. to pick a month.
+  final VoidCallback? onTitleTap;
+  final String? titleTooltip;
   final Color? color;
-  const PeriodBar({super.key, required this.title, required this.onPrev, required this.onNext, this.color});
+  const PeriodBar({super.key, required this.title, required this.onPrev, required this.onNext, this.onTitleTap, this.titleTooltip, this.color});
   @override
   Widget build(BuildContext context) {
     final c = color ?? Theme.of(context).colorScheme.onSurface;
+    final text = Text(title, style: TextStyle(color: c, fontSize: 19, fontWeight: FontWeight.w600));
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      IconButton(onPressed: onPrev, icon: Icon(Icons.chevron_left, color: c), tooltip: context.l10n.previous),
-      Text(title, style: TextStyle(color: c, fontSize: 19, fontWeight: FontWeight.w600)),
+      IconButton(
+        onPressed: onPrev,
+        icon: Icon(Icons.chevron_left, color: onPrev == null ? c.withValues(alpha: 0.3) : c),
+        tooltip: context.l10n.previous,
+      ),
+      if (onTitleTap == null)
+        text
+      else
+        Tooltip(message: titleTooltip ?? '', child: InkWell(onTap: onTitleTap, borderRadius: BorderRadius.circular(8), child: text)),
       IconButton(
         onPressed: onNext,
         icon: Icon(Icons.chevron_right, color: onNext == null ? c.withValues(alpha: 0.3) : c),
@@ -480,4 +491,83 @@ class PeriodBar extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// Month picker opened from the month title: a year with its 12 months, from the month of the
+/// [first] operation to the current one, plus a button for the current month. Returns the first
+/// day of the chosen month period, or null when closed. It slides down from the top of the
+/// screen, next to the title it was opened from.
+Future<DateTime?> pickMonth(BuildContext context, {required DateTime shown, required DateTime? first, required int firstDayOfMonth}) {
+  final fd = firstDayOfMonth;
+  final now = today();
+  final current = monthPeriod(now, fd).start;
+  final min = monthPeriod(first != null && first.isBefore(current) ? first : current, fd).start;
+  final selected = monthPeriod(shown, fd).start;
+  var year = selected.year.clamp(min.year, current.year);
+  Widget monthButton(BuildContext c, int year, int m) {
+    final start = monthPeriod(DateTime(year, m, fd), fd).start;
+    final enabled = !start.isBefore(min) && !start.isAfter(current);
+    final label = Text(monthsShort[m - 1]);
+    void pick() => Navigator.pop(c, start);
+    if (start == selected) return FilledButton(onPressed: pick, child: label);
+    if (start == current) return OutlinedButton(onPressed: pick, child: label);
+    return TextButton(
+      onPressed: enabled ? pick : null,
+      style: TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.onSurface),
+      child: label,
+    );
+  }
+
+  Widget panel(BuildContext c, StateSetter setState) => SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            PeriodBar(
+              title: '$year',
+              onPrev: year > min.year ? () => setState(() => year--) : null,
+              onNext: year < current.year ? () => setState(() => year++) : null,
+            ),
+            const SizedBox(height: 8),
+            for (var row = 0; row < 3; row++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  for (var m = row * 4 + 1; m <= row * 4 + 4; m++)
+                    Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: monthButton(c, year, m))),
+                ]),
+              ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: selected == current ? null : () => Navigator.pop(c, current),
+                icon: const Icon(Icons.today),
+                label: Text(c.l10n.currentMonth),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  return showGeneralDialog<DateTime>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 220),
+    transitionBuilder: (_, animation, _, child) => SlideTransition(
+      position: Tween(begin: const Offset(0, -1), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+      child: child,
+    ),
+    pageBuilder: (c, _, _) => Align(
+      alignment: Alignment.topCenter,
+      child: Material(
+        color: Theme.of(c).colorScheme.surfaceContainerLow,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: StatefulBuilder(builder: panel),
+      ),
+    ),
+  );
 }

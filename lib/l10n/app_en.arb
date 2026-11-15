@@ -50,6 +50,8 @@
   },
   "previous": "Previous",
   "following": "Next",
+  "chooseMonth": "Choose month",
+  "currentMonth": "Current month",
   "@following": {
     "description": "Tooltip of the arrow to the next period."
   },

@@ -26,6 +26,8 @@
   "allFeminine": "Tutte",
   "previous": "Precedente",
   "following": "Successivo",
+  "chooseMonth": "Scegli il mese",
+  "currentMonth": "Mese corrente",
   "fullReport": "RAPPORTO COMPLETO",
   "dateFrom": "Data da",
   "dateTo": "Data a",

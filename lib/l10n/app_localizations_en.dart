@@ -88,6 +88,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get following => 'Next';
 
   @override
+  String get chooseMonth => 'Choose month';
+
+  @override
+  String get currentMonth => 'Current month';
+
+  @override
   String get fullReport => 'FULL REPORT';
 
   @override

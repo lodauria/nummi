@@ -69,13 +69,21 @@ class AppState extends ChangeNotifier {
 
   Period get month => monthPeriod(cursor, data.settings.firstDayOfMonth);
 
-  /// The tabs go back freely but not past the current month.
+  /// The tabs go from the month of the first operation to the current month.
   bool get canShiftForward => month.hasNextUpTo(today());
+  bool get canShiftBack => month.hasPreviousFrom(data.firstOperationDate());
 
   void shiftMonth(int delta) {
     if (delta > 0 && !canShiftForward) return;
+    if (delta < 0 && !canShiftBack) return;
     final p = month;
     cursor = delta > 0 ? p.end.add(const Duration(days: 1)) : p.start.subtract(const Duration(days: 1));
+    notifyListeners();
+  }
+
+  /// Shows the month containing [day] (chosen in the month picker).
+  void showMonth(DateTime day) {
+    cursor = dateOnly(day);
     notifyListeners();
   }
 

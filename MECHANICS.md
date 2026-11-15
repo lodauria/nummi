@@ -34,8 +34,12 @@ Platform: Android app built with Flutter.
 * **Today is the limit**: lists, totals and reports (Operazioni, Anteprima, Riassunto, Report,
   Cronologia, Senza categoria) only use operations dated up to today (`Data.bookedOps`,
   `statOps`); later ones appear only in Operazioni programmate and in "previsto". The arrows
-  stop at the current month / year / week (`Period.hasNextUpTo`). CSV export keeps every
-  operation.
+  stop at the current month / year / week (`Period.hasNextUpTo`) and, going back, at the one
+  holding the first operation (`Data.firstOperationDate`, `Period.hasPreviousFrom`). CSV
+  export keeps every operation.
+* **Month picker**: tapping the month title (Operazioni, Anteprima, Report) slides down from
+  the top a year with its 12 months, limited the same way, and a "Mese corrente" button
+  (`pickMonth`). The title looks the same as before, with no extra icon.
 * **Month period** starts on the "first day of the month" setting (default 1); if today is before
   it, the period began last month (`monthPeriod`). Week = locale's first day; year = calendar.
 * **Exclude transfers from statistics**: default **true** (`Data.statOps`).

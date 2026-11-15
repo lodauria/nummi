@@ -122,6 +122,24 @@ void main() {
     expect(Period(DateTime(2026, 11, 9), now).hasNextUpTo(now), false);
   });
 
+  test('periods go back only to the one containing the first operation', () {
+    final d = Data.withDefaults();
+    final a = d.accounts[0].id;
+    final now = DateTime(2026, 11, 15);
+    expect(d.firstOperationDate(now: now), null);
+    expect(monthPeriod(now, 1).hasPreviousFrom(null), false);
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 100, date: DateTime(2025, 3, 10), account: a));
+    // a future operation does not move the start
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 100, date: DateTime(2027, 1, 1), account: a));
+    final first = d.firstOperationDate(now: now);
+    expect(first, DateTime(2025, 3, 10));
+    expect(monthPeriod(DateTime(2025, 4, 2), 1).hasPreviousFrom(first), true);
+    expect(monthPeriod(DateTime(2025, 3, 1), 1).hasPreviousFrom(first), false);
+    // months starting on the 15th: 15 Feb - 14 Mar holds the first operation
+    expect(monthPeriod(DateTime(2025, 3, 14), 15).hasPreviousFrom(first), false);
+    expect(monthPeriod(DateTime(2025, 3, 15), 15).hasPreviousFrom(first), true);
+  });
+
   test('planned operations leave out ended recurring orders', () {
     final d = Data.withDefaults();
     final a = d.accounts[0].id;

@@ -44,9 +44,25 @@ class _HomeShellState extends State<HomeShell> {
     final month = s.month;
     final (inc, exp) = d.totals(month);
 
+    final firstYear = (d.firstOperationDate() ?? today()).year;
     final title = tab == 2
-        ? PeriodBar(title: '$year', color: Colors.white, onPrev: () => setState(() => year--), onNext: year < today().year ? () => setState(() => year++) : null)
-        : PeriodBar(title: monthTitle(month.start, month.end), color: Colors.white, onPrev: () => s.shiftMonth(-1), onNext: s.canShiftForward ? () => s.shiftMonth(1) : null);
+        ? PeriodBar(
+            title: '$year',
+            color: Colors.white,
+            onPrev: year > firstYear ? () => setState(() => year--) : null,
+            onNext: year < today().year ? () => setState(() => year++) : null,
+          )
+        : PeriodBar(
+            title: monthTitle(month.start, month.end),
+            color: Colors.white,
+            onPrev: s.canShiftBack ? () => s.shiftMonth(-1) : null,
+            onNext: s.canShiftForward ? () => s.shiftMonth(1) : null,
+            titleTooltip: l.chooseMonth,
+            onTitleTap: () async {
+              final m = await pickMonth(context, shown: s.cursor, first: d.firstOperationDate(), firstDayOfMonth: d.settings.firstDayOfMonth);
+              if (m != null) s.showMonth(m);
+            },
+          );
 
     final body = switch (tab) {
       0 => OperationsTab(state: s),

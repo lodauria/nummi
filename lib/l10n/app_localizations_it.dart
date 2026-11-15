@@ -88,6 +88,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get following => 'Successivo';
 
   @override
+  String get chooseMonth => 'Scegli il mese';
+
+  @override
+  String get currentMonth => 'Mese corrente';
+
+  @override
   String get fullReport => 'RAPPORTO COMPLETO';
 
   @override

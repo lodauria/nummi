@@ -105,6 +105,9 @@ class Period {
   /// Views stop at the period containing today: the next one may be shown only if this one
   /// ended before [now]. Future operations are listed in "Operazioni programmate" instead.
   bool hasNextUpTo(DateTime now) => end.isBefore(now);
+
+  /// Views start at the period containing the first operation ([first], null = none yet).
+  bool hasPreviousFrom(DateTime? first) => first != null && first.isBefore(start);
 }
 
 /// The "month" containing [d], starting on [firstDay] (setting "Primo giorno di mese").
@@ -534,6 +537,16 @@ class Data {
   Iterable<Operation> bookedOps({DateTime? now}) {
     final day = now ?? today();
     return visibleOps().where((o) => !o.date.isAfter(day));
+  }
+
+  /// Date of the earliest booked operation, where the period arrows stop going back; null when
+  /// there is none.
+  DateTime? firstOperationDate({DateTime? now}) {
+    DateTime? first;
+    for (final o in bookedOps(now: now)) {
+      if (first == null || o.date.isBefore(first)) first = o.date;
+    }
+    return first;
   }
 
   /// Operations counted in statistics: booked ones, transfers excluded when the setting says so.
