@@ -768,6 +768,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get newTemplate => 'Nuovo template';
 
   @override
+  String get newRecurringOrder => 'Nuovo ordine ricorrente';
+
+  @override
+  String get recurringOrderCreated => 'Ordine ricorrente creato';
+
+  @override
   String get recurringOrder => 'Ordine ricorrente';
 
   @override
@@ -1058,7 +1064,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noRecurringOrders =>
-      'Nessun ordine ricorrente.\nSpunta «Ordine ricorrente» quando aggiungi un\'operazione.';
+      'Nessun ordine ricorrente.\nTocca + per crearne uno, oppure spunta «Ordine ricorrente» quando aggiungi un\'operazione.';
 
   @override
   String get recurringEnded => 'Terminato';

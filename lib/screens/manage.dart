@@ -615,7 +615,7 @@ class RecurringScreen extends StatelessWidget {
     final cur = d.settings.currency;
     return Scaffold(
       appBar: AppBar(title: Text(l.recurringOrders)),
-      floatingActionButton: FloatingActionButton(tooltip: l.newOperation, onPressed: () => openOperationForm(context, state), child: const Icon(Icons.add)),
+      floatingActionButton: FloatingActionButton(tooltip: l.newRecurringOrder, onPressed: () => openNewRecurringForm(context, state), child: const Icon(Icons.add)),
       body: d.recurring.isEmpty
           ? EmptyState(text: l.noRecurringOrders)
           : ListView(padding: const EdgeInsets.all(12), children: [

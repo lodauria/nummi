@@ -765,6 +765,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newTemplate => 'New template';
 
   @override
+  String get newRecurringOrder => 'New recurring order';
+
+  @override
+  String get recurringOrderCreated => 'Recurring order created';
+
+  @override
   String get recurringOrder => 'Recurring order';
 
   @override
@@ -1054,7 +1060,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRecurringOrders =>
-      'No recurring orders.\nTick “Recurring order” when you add an operation.';
+      'No recurring orders.\nTap + to create one, or tick “Recurring order” when you add an operation.';
 
   @override
   String get recurringEnded => 'Ended';

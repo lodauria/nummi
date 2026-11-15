@@ -49,6 +49,8 @@ Platform: Android app built with Flutter.
 * **Planned operations** = future single operations + projected occurrences of recurring orders,
   up to 12 months ahead by default (`plannedOps`). Ended orders (next date after their end date)
   add nothing.
+* **New recurring order**: "+" in Ordini ricorrenti opens the operation form with the recurrence
+  already on (no checkbox); "+" in Template likewise creates a template.
 * **Editing a recurring order** asks "Tutte / Solo future" (`regenerateRecurring`).
 * **Balance adjustment** books the difference in the adjustment category (`adjustBalance`).
 * **Deleting an account** removes its operations, templates and recurring orders.

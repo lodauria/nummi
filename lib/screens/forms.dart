@@ -11,19 +11,23 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'manage.dart';
 
-Future<void> openOperationForm(BuildContext context, AppState s, {Operation? existing, Template? template, bool newTemplate = false}) {
+Future<void> openOperationForm(BuildContext context, AppState s, {Operation? existing, Template? template, bool newTemplate = false, bool newRecurring = false}) {
   if (s.data.accounts.where((a) => !a.closed).isEmpty) {
     s.notify(appText.createAccountFirst, error: true);
     return Future.value();
   }
   return Navigator.of(context).push(MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => OperationForm(state: s, existing: existing, template: template, newTemplate: newTemplate),
+    builder: (_) => OperationForm(state: s, existing: existing, template: template, newTemplate: newTemplate, newRecurring: newRecurring),
   ));
 }
 
 /// The operation form without date and recurrence, saving a template ("+" in Template).
 Future<void> openTemplateForm(BuildContext context, AppState s) => openOperationForm(context, s, newTemplate: true);
+
+/// The operation form with the recurrence already on, saving a recurring order ("+" in Ordini
+/// ricorrenti).
+Future<void> openNewRecurringForm(BuildContext context, AppState s) => openOperationForm(context, s, newRecurring: true);
 
 /// Opens the right editor for a row: transfer, projected recurring occurrence, or operation.
 Future<void> openOperation(BuildContext context, AppState s, Operation o) {
@@ -64,7 +68,8 @@ class OperationForm extends StatefulWidget {
   final Template? template;
   final RecurringOrder? recurringOrder; // editing a recurring order
   final bool newTemplate; // creating a template instead of an operation
-  const OperationForm({super.key, required this.state, this.existing, this.template, this.recurringOrder, this.newTemplate = false});
+  final bool newRecurring; // creating a recurring order: the recurrence is always on
+  const OperationForm({super.key, required this.state, this.existing, this.template, this.recurringOrder, this.newTemplate = false, this.newRecurring = false});
   @override
   State<OperationForm> createState() => _OperationFormState();
 }
@@ -126,6 +131,7 @@ class _OperationFormState extends State<OperationForm> {
       tags = [...?t?.tags];
       date = today();
       account = d.account(t?.account)?.id ?? defAcc;
+      repeat = widget.newRecurring;
       // No amount yet (new operation, or a template whose amount changes every time): ask for it.
       if (t == null || t.amountCents == 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _editAmount());
@@ -268,7 +274,7 @@ class _OperationFormState extends State<OperationForm> {
     if (date.isAfter(now) && !repeat) {
       s.notify(l.futureOperationNotice);
     } else {
-      s.notify(isNew ? l.operationAdded : l.operationSaved);
+      s.notify(isNew ? (repeat ? l.recurringOrderCreated : l.operationAdded) : l.operationSaved);
     }
     if (mounted) Navigator.pop(context);
   }
@@ -312,9 +318,11 @@ class _OperationFormState extends State<OperationForm> {
       appBar: AppBar(
         title: Text(isTemplate
             ? l.newTemplate
-            : widget.recurringOrder != null
-                ? l.recurringOrder
-                : (isNew ? l.newOperation : l.editOperation)),
+            : widget.newRecurring
+                ? l.newRecurringOrder
+                : widget.recurringOrder != null
+                    ? l.recurringOrder
+                    : (isNew ? l.newOperation : l.editOperation)),
         actions: [
           if (isNew && !isTemplate) IconButton(tooltip: l.template, icon: const Icon(Icons.file_copy_outlined), onPressed: _useTemplate),
           if (!isNew) IconButton(tooltip: l.delete, icon: const Icon(Icons.delete_outline), onPressed: _delete),
@@ -424,7 +432,7 @@ class _OperationFormState extends State<OperationForm> {
                   title: Text(l.saveAsTemplate),
                   controlAffinity: ListTileControlAffinity.leading,
                 ),
-              if (isNew && !isTemplate)
+              if (isNew && !isTemplate && !widget.newRecurring)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: repeat,

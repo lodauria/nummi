@@ -526,6 +526,8 @@
   "deleteOperationTitle": "Delete the operation?",
   "cannotBeUndone": "This can't be undone.",
   "newTemplate": "New template",
+  "newRecurringOrder": "New recurring order",
+  "recurringOrderCreated": "Recurring order created",
   "recurringOrder": "Recurring order",
   "editOperation": "Edit operation",
   "selectCategory": "Select category",
@@ -704,7 +706,7 @@
   "criteria": "Criteria",
   "amountFrom": "Amount from",
   "amountTo": "Amount to",
-  "noRecurringOrders": "No recurring orders.\nTick “Recurring order” when you add an operation.",
+  "noRecurringOrders": "No recurring orders.\nTap + to create one, or tick “Recurring order” when you add an operation.",
   "recurringEnded": "Ended",
   "nextRun": "Next run: {date}",
   "@nextRun": {

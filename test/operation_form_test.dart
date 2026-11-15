@@ -10,7 +10,7 @@ void main() {
   setUpAll(() => appText = lookupAppLocalizations(const Locale('it')));
 
   /// Opens a new operation form (the calculator shows first: closed with ✕).
-  Future<AppState> openForm(WidgetTester tester, {required bool titleFromCategory}) async {
+  Future<AppState> openForm(WidgetTester tester, {bool titleFromCategory = false, bool newRecurring = false, String amount = ''}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.6;
     addTearDown(tester.view.reset);
@@ -20,10 +20,14 @@ void main() {
       locale: const Locale('it'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: OperationForm(state: s),
+      home: OperationForm(state: s, newRecurring: newRecurring),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.close));
+    for (final k in amount.split('')) {
+      await tester.tap(find.text(k).last);
+    }
+    // the calculator dialog is on top: its ✕ / ✓ are the last ones (✓ also marks Spesa)
+    await tester.tap(find.byIcon(amount.isEmpty ? Icons.close : Icons.check).last);
     await tester.pumpAndSettle();
     return s;
   }
@@ -61,6 +65,32 @@ void main() {
     final food = s.data.children(null).first;
     await pick(tester, food.name, s.data.children(food.id).first.name);
     expect(titleController(tester).text, '');
+  });
+
+  testWidgets('"+" in recurring orders creates a recurring order', (tester) async {
+    final s = await openForm(tester, newRecurring: true, amount: '12');
+    expect(find.text('Nuovo ordine ricorrente'), findsOneWidget);
+    // the recurrence is always on: no checkbox, frequency and end date shown
+    expect(find.widgetWithText(CheckboxListTile, 'Ordine ricorrente'), findsNothing);
+    expect(find.text('Frequenza'), findsOneWidget);
+    expect(find.text('Data di inizio'), findsOneWidget);
+    final food = s.data.children(null).first;
+    await pick(tester, food.name, s.data.children(food.id).first.name);
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'OK'));
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(s.data.recurring, hasLength(1));
+    final r = s.data.recurring.single;
+    expect((r.amountCents, r.frequency, r.start), (1200, Frequency.monthly, today()));
+    // starting today: today's occurrence is booked right away
+    expect(s.data.operations.where((o) => o.recurring == r.id), hasLength(1));
+  });
+
+  testWidgets('a new operation still has the recurring checkbox off', (tester) async {
+    await openForm(tester);
+    expect(find.text('Nuova operazione'), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'Ordine ricorrente'), findsOneWidget);
+    expect(find.text('Frequenza'), findsNothing);
   });
 
   testWidgets('fields order: title, date, account, tags, note', (tester) async {

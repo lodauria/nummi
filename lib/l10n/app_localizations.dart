@@ -1436,6 +1436,18 @@ abstract class AppLocalizations {
   /// **'New template'**
   String get newTemplate;
 
+  /// No description provided for @newRecurringOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'New recurring order'**
+  String get newRecurringOrder;
+
+  /// No description provided for @recurringOrderCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring order created'**
+  String get recurringOrderCreated;
+
   /// No description provided for @recurringOrder.
   ///
   /// In en, this message translates to:
@@ -1907,7 +1919,7 @@ abstract class AppLocalizations {
   /// No description provided for @noRecurringOrders.
   ///
   /// In en, this message translates to:
-  /// **'No recurring orders.\nTick “Recurring order” when you add an operation.'**
+  /// **'No recurring orders.\nTap + to create one, or tick “Recurring order” when you add an operation.'**
   String get noRecurringOrders;
 
   /// No description provided for @recurringEnded.
