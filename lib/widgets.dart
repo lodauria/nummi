@@ -194,14 +194,14 @@ class DayHeader extends StatelessWidget {
   }
 }
 
-/// Lists operations grouped by day.
+/// Lists operations grouped by day; each day header shows the net of the operations listed under it.
 List<Widget> groupedOps(BuildContext context, Data d, List<Operation> ops, {void Function(Operation)? onTap, bool planned = false}) {
   final out = <Widget>[];
   DateTime? last;
   for (final o in ops) {
     if (last != o.date) {
       last = o.date;
-      final net = ops.where((x) => x.date == o.date && x.transfer == null).fold<int>(0, (a, x) => a + x.signed);
+      final net = ops.where((x) => x.date == o.date).fold<int>(0, (a, x) => a + x.signed);
       out.add(DayHeader(date: o.date, net: net, currency: d.settings.currency));
     }
     out.add(OpTile(data: d, op: o, planned: planned, onTap: onTap == null ? null : () => onTap(o)));

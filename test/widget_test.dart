@@ -112,6 +112,34 @@ void main() {
     expect(d.plannedOps(now).map((o) => o.amountCents), [500, 800]);
   });
 
+  test('Operazioni list: filter, month, today limit, transfers included', () {
+    final d = Data.withDefaults();
+    final a = d.accounts[0].id;
+    final b = d.newId();
+    d.accounts.add(Account(id: b, name: 'B', openingDate: DateTime(2026, 1, 1)));
+    final cat = d.children(null).first.id;
+    final now = DateTime(2026, 11, 15);
+    final month = monthPeriod(now, 1);
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 1000, category: cat, date: DateTime(2026, 11, 3), account: a));
+    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 3000, date: DateTime(2026, 11, 5), account: a));
+    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 9000, date: DateTime(2026, 10, 5), account: a));
+    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 9000, date: DateTime(2026, 11, 20), account: a));
+    d.addTransfer(Transfer(id: d.newId(), from: a, to: b, amountCents: 600, date: DateTime(2026, 11, 10)));
+    int net(OpFilter f) => d.listedOps(f, month, now: now).fold<int>(0, (s, o) => s + o.signed);
+    final f = OpFilter();
+    // both legs of the transfer are listed and cancel out
+    expect(d.listedOps(f, month, now: now).length, 4);
+    expect(net(f), 2000);
+    // only incomes: the transfer's income leg is listed, so it counts
+    f.expenses = false;
+    expect(net(f), 3600);
+    f
+      ..expenses = true
+      ..incomes = false
+      ..category = cat;
+    expect(net(f), -1000);
+  });
+
   test('periods can be moved forward only up to the one containing today', () {
     final now = DateTime(2026, 11, 15);
     expect(monthPeriod(DateTime(2026, 10, 3), 1).hasNextUpTo(now), true);

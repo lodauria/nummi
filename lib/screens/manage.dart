@@ -527,10 +527,21 @@ class _FilterScreenState extends State<FilterScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Row(children: [
-          Expanded(child: CheckboxListTile(contentPadding: EdgeInsets.zero, value: f.expenses, title: Text(l.expenses), onChanged: (v) => setState(() => f.expenses = v ?? true))),
-          Expanded(child: CheckboxListTile(contentPadding: EdgeInsets.zero, value: f.incomes, title: Text(l.incomes), onChanged: (v) => setState(() => f.incomes = v ?? true))),
-        ]),
+        // Both can be on, not both off (the list would always be empty).
+        SegmentedButton<OpType>(
+          multiSelectionEnabled: true,
+          segments: [
+            ButtonSegment(value: OpType.expense, label: Text(l.expenses), icon: const Icon(Icons.arrow_downward)),
+            ButtonSegment(value: OpType.income, label: Text(l.incomes), icon: const Icon(Icons.arrow_upward)),
+          ],
+          selected: {if (f.expenses) OpType.expense, if (f.incomes) OpType.income},
+          onSelectionChanged: (s) => setState(() {
+            f.expenses = s.contains(OpType.expense);
+            f.incomes = s.contains(OpType.income);
+          }),
+          style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
+        ),
+        const SizedBox(height: 16),
         TextField(controller: text, decoration: InputDecoration(labelText: l.textFilter, prefixIcon: const Icon(Icons.search))),
         const SizedBox(height: 12),
         InkWell(

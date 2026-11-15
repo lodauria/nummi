@@ -42,7 +42,8 @@ class _HomeShellState extends State<HomeShell> {
     final d = s.data;
     final cur = d.settings.currency;
     final month = s.month;
-    final (inc, exp) = d.totals(month);
+    // The header is the net of what the Operazioni list shows, so it follows the filter.
+    final net = d.listedOps(s.homeFilter, month).fold<int>(0, (a, o) => a + o.signed);
 
     final firstYear = (d.firstOperationDate() ?? today()).year;
     final title = tab == 2
@@ -90,7 +91,7 @@ class _HomeShellState extends State<HomeShell> {
                 preferredSize: const Size.fromHeight(44),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(signedMoney(inc - exp, cur), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600)),
+                  child: Text(signedMoney(net, cur), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600)),
                 ),
               )
             : null,

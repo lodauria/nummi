@@ -15,10 +15,8 @@ class OperationsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = state.data;
-    final p = state.month;
-    final now = today();
     final f = state.homeFilter;
-    final ops = d.filtered(f, until: now).where((o) => p.contains(o.date)).toList();
+    final ops = d.listedOps(f, state.month);
     if (ops.isEmpty) {
       return ListView(children: [
         EmptyState(

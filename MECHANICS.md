@@ -31,6 +31,10 @@ Platform: Android app built with Flutter.
   occurrences) from tomorrow to the end of the current month period. It is NOT added to the
   current balance (`plannedNetToMonthEnd`); shown as "-" when there is nothing planned.
 * **Included accounts** filter every list and total.
+* **Operazioni header** and **day headers** = net of the operations listed under them, transfers
+  included, so they follow the Operazioni filter (`Data.listedOps`, `groupedOps`). The two legs of
+  a transfer between included accounts cancel out; with only incomes or only expenses selected,
+  one leg is listed and counts.
 * **Today is the limit**: lists, totals and reports (Operazioni, Anteprima, Riassunto, Report,
   Cronologia, Senza categoria) only use operations dated up to today (`Data.bookedOps`,
   `statOps`); later ones appear only in Operazioni programmate and in "previsto". The arrows

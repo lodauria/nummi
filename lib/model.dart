@@ -242,7 +242,7 @@ class Operation {
       );
 }
 
-/// A transfer between two accounts ("Bonifici"); stored as two linked operations.
+/// A transfer between two accounts ("Trasferimenti"); stored as two linked operations.
 class Transfer {
   int id;
   int from;
@@ -649,6 +649,11 @@ class Data {
     });
     return list;
   }
+
+  /// What the Operazioni tab lists for [p]: operations up to [now] (default today) matching [f],
+  /// transfers included.
+  List<Operation> listedOps(OpFilter f, Period p, {DateTime? now}) =>
+      filtered(f, until: now ?? today()).where((o) => p.contains(o.date)).toList();
 
   // ------------------------------------------------------------------ editing
 
