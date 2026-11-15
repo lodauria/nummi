@@ -75,9 +75,10 @@ Platform: Android app built with Flutter.
   parent's colour. Created in the current language.
 * **UI**: tabs Operazioni / Anteprima / Riassunto / Report, side menu (Conti, Categorie, Template,
   Senza categoria, Cronologia, Ordini ricorrenti, Operazioni programmate, Trasferimenti, Backup,
-  Importa/esporta, Impostazioni). Operation form order: amount via calculator, category,
-  Spesa/Entrata, title, tags, date, note, account, save as template, recurring + frequency + end
-  date. Category list tabs: order / A-Z / favourites / recent. When picking a category, the
+  Importa/esporta, Impostazioni). Operation form order: amount via calculator (✕ red / ✓ green),
+  category, Spesa/Entrata, title, date, account, tags, note, save as template, recurring +
+  frequency + end date. With "default title = category" on, picking a category fills the title
+  unless one was typed by hand. Category list tabs: order / A-Z / favourites / recent. When picking a category, the
   order tab shows only main categories; tapping one opens its subcategories (one at a time),
   with a first "(generica)" row to pick the main category itself. Searching, and the Categorie
   screen, show the whole tree. Colours from the Nummi brand

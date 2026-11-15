@@ -150,6 +150,11 @@ class _OperationFormState extends State<OperationForm> {
     final c = await pickCategory(context, widget.state, preferred: type);
     if (c == null) return;
     setState(() {
+      // "title = category" setting: fill the title, unless the person typed their own
+      final t = title.text.trim();
+      if (d.settings.titleFromCategory && (t.isEmpty || (category != null && t == d.categoryName(category)))) {
+        title.text = d.categoryName(c.id);
+      }
       category = c.id;
       type = c.defaultType;
     });
@@ -366,6 +371,26 @@ class _OperationFormState extends State<OperationForm> {
                 ),
               ),
               _Row(Icons.edit_outlined, TextField(controller: title, maxLength: 80, decoration: InputDecoration(hintText: l.enterTitle, counterText: ''))),
+              if (!isTemplate)
+                _Row(
+                  Icons.event_outlined,
+                  InkWell(
+                    onTap: () async {
+                      final v = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100));
+                      if (v != null) setState(() => date = dateOnly(v));
+                    },
+                    child: InputDecorator(decoration: InputDecoration(labelText: repeat ? l.startDate : l.date), child: Text(fmtDate(date))),
+                  ),
+                ),
+              _Row(
+                Icons.account_balance_outlined,
+                DropdownButtonFormField<int>(
+                  initialValue: account,
+                  decoration: InputDecoration(labelText: l.account),
+                  items: [for (final a in d.accounts.where((a) => !a.closed || a.id == account)) DropdownMenuItem(value: a.id, child: Text(a.name))],
+                  onChanged: (v) => setState(() => account = v ?? account),
+                ),
+              ),
               _Row(
                 Icons.local_offer_outlined,
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -390,27 +415,7 @@ class _OperationFormState extends State<OperationForm> {
                     ),
                 ]),
               ),
-              if (!isTemplate)
-                _Row(
-                  Icons.event_outlined,
-                  InkWell(
-                    onTap: () async {
-                      final v = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100));
-                      if (v != null) setState(() => date = dateOnly(v));
-                    },
-                    child: InputDecorator(decoration: InputDecoration(labelText: repeat ? l.startDate : l.date), child: Text(fmtDate(date))),
-                  ),
-                ),
               _Row(Icons.notes, TextField(controller: note, maxLines: 3, minLines: 1, maxLength: 300, decoration: InputDecoration(hintText: l.enterNote, counterText: ''))),
-              _Row(
-                Icons.account_balance_outlined,
-                DropdownButtonFormField<int>(
-                  initialValue: account,
-                  decoration: InputDecoration(labelText: l.account),
-                  items: [for (final a in d.accounts.where((a) => !a.closed || a.id == account)) DropdownMenuItem(value: a.id, child: Text(a.name))],
-                  onChanged: (v) => setState(() => account = v ?? account),
-                ),
-              ),
               if (widget.recurringOrder == null && !isTemplate)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,

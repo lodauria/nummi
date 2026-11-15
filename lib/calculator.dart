@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'format.dart';
 import 'l10n/l10n.dart';
+import 'theme.dart';
 
 /// Evaluates "12,5+3*2" (or "12.5+3*2") → cents (1850). Returns null when the expression is invalid.
 int? evalExpression(String expr) {
@@ -180,18 +181,23 @@ class _CalculatorDialogState extends State<_CalculatorDialog> {
                 key('0'),
                 key(sep),
                 Expanded(
-                  child: TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 52)),
-                    onPressed: () => Navigator.pop(context),
-                    child: FittedBox(child: Text(context.l10n.cancel, style: const TextStyle(color: Colors.red, fontSize: 16))),
+                  child: SizedBox(
+                    height: 60,
+                    child: IconButton(
+                      tooltip: context.l10n.cancel,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close, color: expenseColor, size: 32),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 4),
                 Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 52)),
-                    onPressed: _ok,
-                    child: const Text('OK', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  child: SizedBox(
+                    height: 60,
+                    child: IconButton(
+                      tooltip: context.l10n.ok,
+                      onPressed: _ok,
+                      icon: const Icon(Icons.check, color: incomeColor, size: 34),
+                    ),
                   ),
                 ),
               ]),
