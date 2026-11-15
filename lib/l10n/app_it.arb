@@ -184,7 +184,6 @@
   "noOperationsMatchFilter": "Nessuna operazione corrisponde al filtro.",
   "welcomeAddOperation": "Benvenuto!\nPremi il tasto + per aggiungere un'operazione.",
   "filterActive": "Filtro attivo",
-  "noDataFutureYears": "Nessun dato per gli anni futuri",
   "yearTitle": "Anno {year}",
   "yearTotals": "Entrate {income}  ·  Spese {expenses}",
   "mostSpentOn": "Più spese in ",

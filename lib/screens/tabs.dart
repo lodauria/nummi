@@ -18,7 +18,7 @@ class OperationsTab extends StatelessWidget {
     final p = state.month;
     final now = today();
     final f = state.homeFilter;
-    final ops = d.filtered(f).where((o) => p.contains(o.date) && !o.date.isAfter(now)).toList();
+    final ops = d.filtered(f, until: now).where((o) => p.contains(o.date)).toList();
     if (ops.isEmpty) {
       return ListView(children: [
         EmptyState(
@@ -140,7 +140,6 @@ class SummaryTab extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final fd = d.settings.firstDayOfMonth;
     final lastMonth = year == now.year ? monthPeriod(now, fd).start.month : 12;
-    if (year > now.year) return EmptyState(text: l.noDataFutureYears);
     final yp = yearPeriod(year);
     final (yi, ye) = d.totals(yp);
     final cards = <Widget>[
@@ -232,14 +231,20 @@ extension ReportKindX on ReportKind {
   return (inc, exp, labels);
 }
 
-/// Balance of the included accounts at the end of each day of the period.
+/// Balance of the included accounts at the end of each day of the period. Operations after
+/// today are not counted, so the line stays flat after today.
 List<int> dailyBalance(Data d, Period p) {
+  final now = today();
   final before = p.start.subtract(const Duration(days: 1));
   var b = d.accounts.where((a) => a.included).fold<int>(0, (s, a) => s + d.accountBalance(a.id, at: before));
   final inc = d.includedAccounts;
   final out = <int>[];
   for (var i = 0; i < p.days; i++) {
     final day = p.start.add(Duration(days: i));
+    if (day.isAfter(now)) {
+      out.add(b);
+      continue;
+    }
     for (final a in d.accounts.where((a) => a.included && a.openingDate == day)) {
       b += a.openingCents;
     }
@@ -347,6 +352,7 @@ class _FullReportScreenState extends State<FullReportScreen> {
   }
 
   void shift(int dir) => setState(() {
+        if (dir > 0 && !period.hasNextUpTo(today())) return;
         anchor = switch (range) {
           RangeKind.week => anchor.add(Duration(days: 7 * dir)),
           RangeKind.month => dir > 0 ? period.end.add(const Duration(days: 1)) : period.start.subtract(const Duration(days: 1)),
@@ -389,7 +395,8 @@ class _FullReportScreenState extends State<FullReportScreen> {
           _table([
             (l.periodStart, signedMoney(values.isEmpty ? 0 : values.first, cur)),
             (l.periodEnd, signedMoney(values.isEmpty ? 0 : values.last, cur)),
-            for (final a in d.accounts.where((a) => a.included)) (a.name, signedMoney(d.accountBalance(a.id, at: p.end), cur)),
+            for (final a in d.accounts.where((a) => a.included))
+              (a.name, signedMoney(d.accountBalance(a.id, at: p.end.isAfter(today()) ? today() : p.end), cur)),
           ]),
         ]);
       case ReportKind.categories:
@@ -427,7 +434,7 @@ class _FullReportScreenState extends State<FullReportScreen> {
           selected: {range},
           onSelectionChanged: (s) => setState(() => range = s.first),
         ),
-        Center(child: PeriodBar(title: title, onPrev: () => shift(-1), onNext: () => shift(1))),
+        Center(child: PeriodBar(title: title, onPrev: () => shift(-1), onNext: p.hasNextUpTo(today()) ? () => shift(1) : null)),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: content)),
       ]),
     );

@@ -1202,12 +1202,6 @@ abstract class AppLocalizations {
   /// **'Filter active'**
   String get filterActive;
 
-  /// No description provided for @noDataFutureYears.
-  ///
-  /// In en, this message translates to:
-  /// **'No data for future years'**
-  String get noDataFutureYears;
-
   /// No description provided for @yearTitle.
   ///
   /// In en, this message translates to:

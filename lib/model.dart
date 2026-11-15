@@ -101,6 +101,10 @@ class Period {
   const Period(this.start, this.end);
   bool contains(DateTime d) => !d.isBefore(start) && !d.isAfter(end);
   int get days => end.difference(start).inDays + 1;
+
+  /// Views stop at the period containing today: the next one may be shown only if this one
+  /// ended before [now]. Future operations are listed in "Operazioni programmate" instead.
+  bool hasNextUpTo(DateTime now) => end.isBefore(now);
 }
 
 /// The "month" containing [d], starting on [firstDay] (setting "Primo giorno di mese").
@@ -525,9 +529,16 @@ class Data {
     return operations.where((o) => inc.contains(o.account));
   }
 
-  /// Operations counted in statistics (transfers excluded when the setting says so).
-  Iterable<Operation> statOps() =>
-      visibleOps().where((o) => !(settings.excludeTransfersFromStats && isTransferOp(o)));
+  /// Visible operations dated up to [now] (default today): what lists, totals and reports show.
+  /// Later ones are only in [plannedOps].
+  Iterable<Operation> bookedOps({DateTime? now}) {
+    final day = now ?? today();
+    return visibleOps().where((o) => !o.date.isAfter(day));
+  }
+
+  /// Operations counted in statistics: booked ones, transfers excluded when the setting says so.
+  Iterable<Operation> statOps({DateTime? now}) =>
+      bookedOps(now: now).where((o) => !(settings.excludeTransfersFromStats && isTransferOp(o)));
 
   /// Balance of one account on a day (opening amount + every operation up to that day).
   int accountBalance(int accountId, {DateTime? at}) {
@@ -546,9 +557,9 @@ class Data {
 
 
   /// (income, expense) in a period, statistics rules.
-  (int, int) totals(Period p) {
+  (int, int) totals(Period p, {DateTime? now}) {
     var inc = 0, exp = 0;
-    for (final o in statOps()) {
+    for (final o in statOps(now: now)) {
       if (p.contains(o.date)) {
         if (o.type == OpType.income) inc += o.amountCents; else exp += o.amountCents;
       }
@@ -557,9 +568,9 @@ class Data {
   }
 
   /// Amount per top-level category in a period for one type, largest first.
-  List<(int?, int)> byCategory(Period p, OpType type) {
+  List<(int?, int)> byCategory(Period p, OpType type, {DateTime? now}) {
     final map = <int?, int>{};
-    for (final o in statOps()) {
+    for (final o in statOps(now: now)) {
       if (o.type == type && p.contains(o.date)) {
         final k = rootCategory(o.category);
         map[k] = (map[k] ?? 0) + o.amountCents;
@@ -570,9 +581,9 @@ class Data {
   }
 
   /// Amount per tag in a period for one type.
-  List<(String, int)> byTag(Period p, OpType type) {
+  List<(String, int)> byTag(Period p, OpType type, {DateTime? now}) {
     final map = <String, int>{};
-    for (final o in statOps()) {
+    for (final o in statOps(now: now)) {
       if (o.type == type && p.contains(o.date)) {
         for (final t in o.tags) {
           map[t] = (map[t] ?? 0) + o.amountCents;
@@ -591,9 +602,12 @@ class Data {
     return s.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
-  List<Operation> filtered(OpFilter f, {SortBy sort = SortBy.dateDesc}) {
+  /// Operations matching [f]. With [until], later ones are left out (lists on screen stop at
+  /// today); without it every operation is considered (CSV export).
+  List<Operation> filtered(OpFilter f, {SortBy sort = SortBy.dateDesc, DateTime? until}) {
     final q = f.text.toLowerCase();
     final list = visibleOps().where((o) {
+      if (until != null && o.date.isAfter(until)) return false;
       if (o.type == OpType.expense && !f.expenses) return false;
       if (o.type == OpType.income && !f.incomes) return false;
       if (f.category != null && o.category != f.category && rootCategory(o.category) != f.category) return false;

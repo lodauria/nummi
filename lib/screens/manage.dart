@@ -389,7 +389,7 @@ class SimpleOpsScreen extends StatelessWidget {
     final d = state.data;
     final now = today();
     final planned = kind == OpsList.planned;
-    final ops = planned ? d.plannedOps(now) : d.visibleOps().where((o) => o.category == null).toList();
+    final ops = planned ? d.plannedOps(now) : d.bookedOps(now: now).where((o) => o.category == null).toList();
     final inc = ops.where((o) => o.type == OpType.income).fold<int>(0, (a, o) => a + o.amountCents);
     final exp = ops.where((o) => o.type == OpType.expense).fold<int>(0, (a, o) => a + o.amountCents);
     final cur = d.settings.currency;
@@ -433,7 +433,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final s = widget.state;
     final d = s.data;
     final cur = d.settings.currency;
-    final ops = d.filtered(filter, sort: sort);
+    final now = today();
+    // stops at today even when the filter's end date is later: future ones are "programmate"
+    final ops = d.filtered(filter, sort: sort, until: now);
+    final to = filter.to;
     final inc = ops.where((o) => o.type == OpType.income).fold<int>(0, (a, o) => a + o.amountCents);
     final exp = ops.where((o) => o.type == OpType.expense).fold<int>(0, (a, o) => a + o.amountCents);
     final byDate = sort == SortBy.dateDesc || sort == SortBy.dateAsc;
@@ -464,7 +467,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(l.periodLabel(
                   filter.from == null ? l.periodFromStart : l.periodFromDate(fmtDate(filter.from!)),
-                  filter.to == null ? l.periodToToday : l.periodToDate(fmtDate(filter.to!)),
+                  to == null || !to.isBefore(now) ? l.periodToToday : l.periodToDate(fmtDate(to)),
                 )),
                 if (filter.category != null) Text(l.categoryLabel(d.categoryName(filter.category))),
                 if (filter.account != null) Text(l.accountLabel(d.accountName(filter.account))),

@@ -68,7 +68,12 @@ class AppState extends ChangeNotifier {
   final OpFilter homeFilter = OpFilter();
 
   Period get month => monthPeriod(cursor, data.settings.firstDayOfMonth);
+
+  /// The tabs go back freely but not past the current month.
+  bool get canShiftForward => month.hasNextUpTo(today());
+
   void shiftMonth(int delta) {
+    if (delta > 0 && !canShiftForward) return;
     final p = month;
     cursor = delta > 0 ? p.end.add(const Duration(days: 1)) : p.start.subtract(const Duration(days: 1));
     notifyListeners();

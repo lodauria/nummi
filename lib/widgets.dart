@@ -463,7 +463,8 @@ class ColorChooser extends StatelessWidget {
 class PeriodBar extends StatelessWidget {
   final String title;
   final VoidCallback onPrev;
-  final VoidCallback onNext;
+  /// Null on the current period: the next arrow is shown faded and does nothing.
+  final VoidCallback? onNext;
   final Color? color;
   const PeriodBar({super.key, required this.title, required this.onPrev, required this.onNext, this.color});
   @override
@@ -472,7 +473,11 @@ class PeriodBar extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       IconButton(onPressed: onPrev, icon: Icon(Icons.chevron_left, color: c), tooltip: context.l10n.previous),
       Text(title, style: TextStyle(color: c, fontSize: 19, fontWeight: FontWeight.w600)),
-      IconButton(onPressed: onNext, icon: Icon(Icons.chevron_right, color: c), tooltip: context.l10n.following),
+      IconButton(
+        onPressed: onNext,
+        icon: Icon(Icons.chevron_right, color: onNext == null ? c.withValues(alpha: 0.3) : c),
+        tooltip: context.l10n.following,
+      ),
     ]);
   }
 }

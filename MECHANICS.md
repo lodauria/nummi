@@ -31,6 +31,11 @@ Platform: Android app built with Flutter.
   occurrences) from tomorrow to the end of the current month period. It is NOT added to the
   current balance (`plannedNetToMonthEnd`); shown as "-" when there is nothing planned.
 * **Included accounts** filter every list and total.
+* **Today is the limit**: lists, totals and reports (Operazioni, Anteprima, Riassunto, Report,
+  Cronologia, Senza categoria) only use operations dated up to today (`Data.bookedOps`,
+  `statOps`); later ones appear only in Operazioni programmate and in "previsto". The arrows
+  stop at the current month / year / week (`Period.hasNextUpTo`). CSV export keeps every
+  operation.
 * **Month period** starts on the "first day of the month" setting (default 1); if today is before
   it, the period began last month (`monthPeriod`). Week = locale's first day; year = calendar.
 * **Exclude transfers from statistics**: default **true** (`Data.statOps`).
@@ -38,7 +43,8 @@ Platform: Android app built with Flutter.
   6 months, year, 2 years; optional end date only. Due occurrences are booked at unlock / resume
   (`materializeRecurring`); month steps keep the start day, clamped to the month end.
 * **Planned operations** = future single operations + projected occurrences of recurring orders,
-  up to 12 months ahead by default (`plannedOps`).
+  up to 12 months ahead by default (`plannedOps`). Ended orders (next date after their end date)
+  add nothing.
 * **Editing a recurring order** asks "Tutte / Solo future" (`regenerateRecurring`).
 * **Balance adjustment** books the difference in the adjustment category (`adjustBalance`).
 * **Deleting an account** removes its operations, templates and recurring orders.

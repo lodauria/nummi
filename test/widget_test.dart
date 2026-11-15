@@ -91,6 +91,53 @@ void main() {
     expect(d.plannedNetToMonthEnd(now), -2000);
   });
 
+  test('future operations stay out of totals, categories, tags and lists', () {
+    final d = Data.withDefaults();
+    final a = d.accounts[0].id;
+    final cat = d.children(null).first.id;
+    final now = DateTime(2026, 11, 15);
+    final month = monthPeriod(now, 1);
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 1000, category: cat, tags: ['x'], date: now, account: a));
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 500, category: cat, tags: ['x'], date: DateTime(2026, 11, 20), account: a));
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 800, date: DateTime(2026, 12, 17), account: a));
+    expect(d.totals(month, now: now), (0, 1000));
+    expect(d.totals(yearPeriod(2026), now: now), (0, 1000));
+    expect(d.byCategory(month, OpType.expense, now: now), [(cat, 1000)]);
+    expect(d.byTag(month, OpType.expense, now: now), [('x', 1000)]);
+    expect(d.bookedOps(now: now).length, 1);
+    expect(d.filtered(OpFilter(), until: now).length, 1);
+    // without a limit (CSV export) every operation is kept
+    expect(d.filtered(OpFilter()).length, 3);
+    // the future ones are planned instead
+    expect(d.plannedOps(now).map((o) => o.amountCents), [500, 800]);
+  });
+
+  test('periods can be moved forward only up to the one containing today', () {
+    final now = DateTime(2026, 11, 15);
+    expect(monthPeriod(DateTime(2026, 10, 3), 1).hasNextUpTo(now), true);
+    expect(monthPeriod(now, 1).hasNextUpTo(now), false);
+    // month starting on the 20th: 20 Oct - 19 Nov contains today
+    expect(monthPeriod(now, 20).hasNextUpTo(now), false);
+    expect(monthPeriod(DateTime(2026, 10, 19), 20).hasNextUpTo(now), true);
+    expect(Period(DateTime(2026, 11, 9), now).hasNextUpTo(now), false);
+  });
+
+  test('planned operations leave out ended recurring orders', () {
+    final d = Data.withDefaults();
+    final a = d.accounts[0].id;
+    final now = DateTime(2026, 11, 15);
+    final ended = RecurringOrder(
+        id: d.newId(), type: OpType.expense, amountCents: 499, account: a, frequency: Frequency.monthly,
+        start: now, end: DateTime(2026, 11, 30), nextDate: now);
+    final running = RecurringOrder(
+        id: d.newId(), type: OpType.expense, amountCents: 999, account: a, frequency: Frequency.monthly,
+        start: now, end: DateTime(2027, 1, 31), nextDate: now);
+    d.recurring.addAll([ended, running]);
+    d.materializeRecurring(now);
+    final planned = d.plannedOps(now);
+    expect(planned.map((o) => (o.recurring, o.date)), [(running.id, DateTime(2026, 12, 15)), (running.id, DateTime(2027, 1, 15))]);
+  });
+
   test('default categories follow the seed', () {
     final d = Data.withDefaults();
     final parents = d.children(null).map((c) => c.name).toList();

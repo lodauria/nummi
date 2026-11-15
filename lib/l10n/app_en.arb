@@ -467,7 +467,6 @@
   "noOperationsMatchFilter": "No operations match the filter.",
   "welcomeAddOperation": "Welcome!\nTap the + button to add an operation.",
   "filterActive": "Filter active",
-  "noDataFutureYears": "No data for future years",
   "yearTitle": "Year {year}",
   "@yearTitle": {
     "placeholders": {

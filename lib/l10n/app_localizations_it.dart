@@ -641,9 +641,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get filterActive => 'Filtro attivo';
 
   @override
-  String get noDataFutureYears => 'Nessun dato per gli anni futuri';
-
-  @override
   String yearTitle(String year) {
     return 'Anno $year';
   }
