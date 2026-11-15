@@ -87,13 +87,17 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-      child: Column(children: [
-        Icon(icon, size: 56, color: c.withValues(alpha: 0.6)),
-        const SizedBox(height: 10),
-        Text(text ?? context.l10n.noData, textAlign: TextAlign.center, style: TextStyle(color: c)),
-      ]),
+    // centred across the width wherever it is placed (page body, list, card, sheet)
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 56, color: c.withValues(alpha: 0.6)),
+          const SizedBox(height: 10),
+          Text(text ?? context.l10n.noData, textAlign: TextAlign.center, style: TextStyle(color: c)),
+        ]),
+      ),
     );
   }
 }
