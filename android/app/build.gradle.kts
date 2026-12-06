@@ -6,12 +6,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Upload key for Google Play, kept out of git (android/key.properties, see CLAUDE.md).
-// Without it, release builds fall back to the debug key.
+// Release keys, kept out of git in android/key.properties (see docs/development.md › Signing):
+// App Bundles for Google Play are signed with the upload key, APKs with the app signing key
+// (the one Google Play signs with too). A missing key falls back to the debug key.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+val buildsBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 
 android {
     namespace = "it.nummi.app"
@@ -36,19 +38,22 @@ android {
     }
 
     signingConfigs {
-        if (keyProperties.containsKey("storeFile")) {
-            create("upload") {
-                storeFile = file(keyProperties.getProperty("storeFile"))
-                storePassword = keyProperties.getProperty("storePassword")
-                keyAlias = keyProperties.getProperty("keyAlias")
-                keyPassword = keyProperties.getProperty("keyPassword")
+        for (name in listOf("upload", "signing")) {
+            if (keyProperties.containsKey("$name.storeFile")) {
+                create(name) {
+                    storeFile = file(keyProperties.getProperty("$name.storeFile"))
+                    storePassword = keyProperties.getProperty("$name.storePassword")
+                    keyAlias = keyProperties.getProperty("$name.keyAlias")
+                    keyPassword = keyProperties.getProperty("$name.keyPassword")
+                }
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName(if (buildsBundle) "upload" else "signing")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }

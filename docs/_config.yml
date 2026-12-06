@@ -1,0 +1,7 @@
+# GitHub Pages (main branch, /docs) publishes only the privacy policy; the rest of docs/ is for the repository.
+# A new file in docs/ is published unless it is added here.
+exclude:
+  - development.md
+  - google-drive-setup.md
+  - screenshots/
+  - superpowers/

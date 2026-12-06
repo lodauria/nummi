@@ -11,10 +11,9 @@ Nummi signs in with Google and calls the Drive API, so Google must know the app.
    "testing" mode expire after 7 days.
 4. Clients › Create client › **Android**: package name `it.nummi.app`, SHA-1 of the signing key.
    Each key that signs an installed copy needs its own Android client:
-   * Google Play app signing key (copies installed from Google Play): SHA-1 in Play Console ›
-     Test and release › App integrity › App signing.
-   * Upload key `nummi-upload.jks` (release builds made on this PC):
-     `F1:1B:93:B9:9B:27:26:4A:5B:58:16:29:59:CA:F5:E8:37:EA:94:97`.
+   * App signing key `nummi-signing.jks` (release APKs and copies installed from Google Play,
+     see `docs/development.md` › Signing):
+     `A1:29:D3:A5:CD:16:26:D3:A7:81:E6:C8:30:52:3D:96:FF:2F:23:1A`.
    * Debug key `~/.android/debug.keystore` (debug builds):
      `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`
      (today `3E:C7:B5:0D:F1:33:AE:0B:08:B6:65:8F:B2:78:CE:56:1F:57:1B:3B`).
