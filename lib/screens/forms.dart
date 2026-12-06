@@ -604,21 +604,27 @@ class _TransferFormState extends State<TransferForm> {
 
 enum CatOrder { tree, az, favorites, recent }
 
-/// Category list with four tabs: own order (tree), A-Z, favourites, recent.
-Future<Category?> pickCategory(BuildContext context, AppState s, {OpType? preferred}) => showModalBottomSheet<Category>(
+/// Category list with four tabs: own order (tree), A-Z, favourites, recent. Archived categories
+/// are left out unless [includeArchived] (filters, which also look at past operations).
+Future<Category?> pickCategory(BuildContext context, AppState s, {OpType? preferred, bool includeArchived = false}) => showModalBottomSheet<Category>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (c) => SizedBox(height: MediaQuery.sizeOf(c).height * 0.8, child: CategoryList(state: s, onPick: (cat) => Navigator.pop(c, cat), preferred: preferred)),
+      builder: (c) => SizedBox(
+        height: MediaQuery.sizeOf(c).height * 0.8,
+        child: CategoryList(state: s, onPick: (cat) => Navigator.pop(c, cat), preferred: preferred, includeArchived: includeArchived),
+      ),
     );
 
 class CategoryList extends StatefulWidget {
   final AppState state;
   final ValueChanged<Category> onPick;
   final OpType? preferred;
+  /// Categories screen: whole tree, archived ones included, with an edit button.
   final bool manage;
-  const CategoryList({super.key, required this.state, required this.onPick, this.preferred, this.manage = false});
+  final bool includeArchived;
+  const CategoryList({super.key, required this.state, required this.onPick, this.preferred, this.manage = false, this.includeArchived = false});
   @override
   State<CategoryList> createState() => _CategoryListState();
 }
@@ -636,12 +642,15 @@ class _CategoryListState extends State<CategoryList> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final d = widget.state.data;
-    final all = d.categories.where((c) => c.special == SpecialCat.none).toList();
+    final withArchived = widget.manage || widget.includeArchived;
+    bool shown(Category c) => withArchived || !d.isArchived(c);
+    List<Category> subsOf(int id) => d.children(id).where(shown).toList();
+    final all = d.categories.where((c) => c.special == SpecialCat.none && shown(c)).toList();
     final collapsed = order == CatOrder.tree && !widget.manage && q.isEmpty;
     List<Category> list;
     switch (order) {
       case CatOrder.tree:
-        var parents = d.children(null);
+        var parents = d.children(null).where(shown).toList();
         if (widget.preferred != null) {
           // the categories of the operation's type first
           parents = [...parents.where((c) => c.defaultType == widget.preferred), ...parents.where((c) => c.defaultType != widget.preferred)];
@@ -649,7 +658,7 @@ class _CategoryListState extends State<CategoryList> {
         list = [];
         for (final p in parents) {
           list.add(p);
-          final subs = d.children(p.id);
+          final subs = subsOf(p.id);
           if (!collapsed) {
             list.addAll(subs);
           } else if (open == p.id && subs.isNotEmpty) {
@@ -692,7 +701,8 @@ class _CategoryListState extends State<CategoryList> {
                   // the main category repeated right under itself: picks it without a subcategory
                   final general = collapsed && i > 0 && list[i - 1].id == c.id;
                   final child = order == CatOrder.tree && (c.parent != null || general);
-                  final expandable = collapsed && !general && c.parent == null && d.children(c.id).isNotEmpty;
+                  final expandable = collapsed && !general && c.parent == null && subsOf(c.id).isNotEmpty;
+                  final archived = d.isArchived(c);
                   if (general) {
                     return ListTile(
                       contentPadding: const EdgeInsets.only(left: 48, right: 8),
@@ -701,12 +711,23 @@ class _CategoryListState extends State<CategoryList> {
                       onTap: () => widget.onPick(c),
                     );
                   }
+                  final subtitle = [
+                    if (order != CatOrder.tree && c.parent != null) d.categoryName(c.parent),
+                    if (archived) l.archived,
+                  ].join(' · ');
                   return ListTile(
                     contentPadding: EdgeInsets.only(left: child ? 48 : 16, right: 8),
-                    leading: categoryAvatar(d, c.id, size: child ? 32 : 40),
-                    title: Text(c.name, style: TextStyle(fontWeight: c.parent == null ? FontWeight.w600 : FontWeight.w400)),
-                    subtitle: order != CatOrder.tree && c.parent != null ? Text(d.categoryName(c.parent)) : null,
+                    leading: Opacity(opacity: archived ? 0.45 : 1, child: categoryAvatar(d, c.id, size: child ? 32 : 40)),
+                    title: Text(
+                      c.name,
+                      style: TextStyle(
+                        fontWeight: c.parent == null ? FontWeight.w600 : FontWeight.w400,
+                        color: archived ? Theme.of(context).colorScheme.onSurfaceVariant : null,
+                      ),
+                    ),
+                    subtitle: subtitle.isEmpty ? null : Text(subtitle),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (archived) const Icon(Icons.inventory_2_outlined, size: 16),
                       if (c.defaultType == OpType.income) const Icon(Icons.arrow_upward, size: 16, color: incomeColor),
                       IconButton(
                         icon: Icon(c.favorite ? Icons.star : Icons.star_border, color: c.favorite ? brandGold : null),

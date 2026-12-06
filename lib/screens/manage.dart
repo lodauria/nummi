@@ -48,7 +48,10 @@ class _CategoryFormState extends State<_CategoryForm> {
   Data get d => widget.state.data;
   late final name = TextEditingController(text: widget.existing?.name ?? '');
   late int? parent = widget.existing?.parent;
-  late int color = widget.existing?.color ?? palette[d.categories.length % palette.length];
+  // palette colour of a main category; a subcategory uses its parent's with [shade]
+  late int color = widget.existing?.color ?? palette[d.children(null).length % palette.length];
+  late int shade = widget.existing?.shade ?? 0;
+  late bool archived = widget.existing?.archived ?? false;
   late OpType type = widget.existing?.defaultType ?? OpType.expense;
   String? error;
 
@@ -58,15 +61,20 @@ class _CategoryFormState extends State<_CategoryForm> {
     if (d.categories.any((c) => c.parent == parent && c.name.toLowerCase() == n.toLowerCase() && c.id != widget.existing?.id)) {
       return setState(() => error = context.l10n.categoryExists);
     }
+    final main = d.category(parent);
+    final c = main?.color ?? color;
+    final sh = main == null ? 0 : shade;
     final e = widget.existing;
     if (e != null) {
       e
         ..name = n
         ..parent = parent
-        ..color = color
+        ..color = c
+        ..shade = sh
+        ..archived = archived
         ..defaultType = type;
     } else {
-      d.categories.add(Category(id: d.newId(), name: n, parent: parent, color: color, defaultType: type, order: d.categories.length));
+      d.categories.add(Category(id: d.newId(), name: n, parent: parent, color: c, shade: sh, defaultType: type, order: d.categories.length));
     }
     widget.state.save();
     Navigator.pop(context);
@@ -75,8 +83,11 @@ class _CategoryFormState extends State<_CategoryForm> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final parents = d.children(null).where((c) => c.id != widget.existing?.id).toList();
+    // archived main categories take no new subcategories (but keep the ones they have)
+    final parents = d.children(null).where((c) => c.id != widget.existing?.id && (!c.archived || c.id == parent)).toList();
     final hasChildren = widget.existing != null && d.categories.any((c) => c.parent == widget.existing!.id);
+    final main = d.category(parent);
+    final mainArchived = main?.archived ?? false;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -93,15 +104,20 @@ class _CategoryFormState extends State<_CategoryForm> {
           onChanged: (v) => setState(() {
             parent = v;
             if (v != null) {
-              color = d.categoryColor(v);
+              color = d.category(v)!.color;
               type = d.category(v)!.defaultType;
             }
           }),
         ),
         const SizedBox(height: 14),
-        Text(l.color),
-        const SizedBox(height: 8),
-        ColorChooser(value: color, onChanged: (c) => setState(() => color = c)),
+        if (main == null) ...[
+          Text(l.color),
+          const SizedBox(height: 8),
+          ColorChooser(value: color, onChanged: (c) => setState(() => color = c)),
+        ] else ...[
+          Text(l.categoryShade),
+          ShadeSlider(base: main.color, value: shade, onChanged: (v) => setState(() => shade = v)),
+        ],
         const SizedBox(height: 14),
         Text(l.defaultOperationType),
         const SizedBox(height: 6),
@@ -110,6 +126,16 @@ class _CategoryFormState extends State<_CategoryForm> {
           selected: {type},
           onSelectionChanged: (s) => setState(() => type = s.first),
         ),
+        if (widget.existing != null) ...[
+          const SizedBox(height: 6),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.archiveCategory),
+            subtitle: Text(mainArchived ? l.archivedWithMain : l.archiveCategoryHint),
+            value: archived || mainArchived,
+            onChanged: mainArchived ? null : (v) => setState(() => archived = v),
+          ),
+        ],
         if (error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(error!, style: const TextStyle(color: expenseColor))),
         const SizedBox(height: 16),
         Row(children: [
@@ -546,7 +572,7 @@ class _FilterScreenState extends State<FilterScreen> {
         const SizedBox(height: 12),
         InkWell(
           onTap: () async {
-            final c = await pickCategory(context, widget.state);
+            final c = await pickCategory(context, widget.state, includeArchived: true);
             if (c != null) setState(() => f.category = c.id);
           },
           child: InputDecorator(

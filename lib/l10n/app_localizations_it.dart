@@ -892,6 +892,32 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le sue operazioni resteranno, «senza categoria». Le sottocategorie salgono di livello.';
 
   @override
+  String get archived => 'Archiviata';
+
+  @override
+  String get archiveCategory => 'Archiviata';
+
+  @override
+  String get archiveCategoryHint =>
+      'Non viene proposta per le nuove operazioni; resta nei report e nelle operazioni già registrate.';
+
+  @override
+  String get archivedWithMain =>
+      'Archiviata insieme alla sua categoria principale.';
+
+  @override
+  String get categoryShade => 'Sfumatura del colore della categoria principale';
+
+  @override
+  String get shadeDarker => 'Più scura';
+
+  @override
+  String get shadeLighter => 'Più chiara';
+
+  @override
+  String get shadeSame => 'Come la categoria principale';
+
+  @override
   String get addAccount => 'Aggiungi conto';
 
   @override

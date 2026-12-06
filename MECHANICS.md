@@ -9,7 +9,7 @@ Platform: Android app built with Flutter.
 | Entity | Fields |
 |---|---|
 | `Account` | `name, openingCents, openingDate, included, closed` + default account in settings |
-| `Category` | `name, parent, color, defaultType, favorite, special, order, lastUsed` |
+| `Category` | `name, parent, color, shade, defaultType, favorite, archived, special, order, lastUsed` |
 | `Operation` | title, type (income/expense), amount in cents, note, date, category, account, recurring order, tags (list) |
 | `RecurringOrder` | operation fields + `frequency, start, end, nextDate` |
 | `Template` | title, type, amount, note, category, account, tags |
@@ -59,7 +59,18 @@ Platform: Android app built with Flutter.
 * **Balance adjustment** books the difference in the adjustment category (`adjustBalance`).
 * **Deleting an account** removes its operations, templates and recurring orders.
 * **Deleting a category** moves its operations to "Senza categoria" and lifts its children one
-  level.
+  level; lifted children take the deleted category's palette colour.
+* **Category colours**: a main category has one of the 16 palette colours (`palette`, chosen in
+  the category form). A subcategory always shows its main category's colour, made lighter or
+  darker by its `shade` (slider, −4…+4, 0 = same colour; `shadeColor`, `Data.categoryColor`), so
+  it follows when the main colour changes. Loading data moves main colours outside the palette to
+  the nearest palette colour and makes subcategories mirror their parent
+  (`normalizeCategoryColors`).
+* **Archived categories** (switch in the category form): kept with their operations in lists,
+  reports, statistics and filters, and shown dimmed in Categorie, but not offered when picking a
+  category for a new or edited operation, template or recurring order (`Data.isArchived`;
+  archiving a main category archives its subcategories too). Existing operations, templates and
+  recurring orders keep their category; an archived main category takes no new subcategories.
 * **Reports**: operations per day (line), account balance per day (line), category summary with
   children rolled into parents (pie), categories in period, tags, yearly statistics per month with
   top category (pie). Report tab + full report (week/month/year).

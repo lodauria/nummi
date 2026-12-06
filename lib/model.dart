@@ -74,6 +74,31 @@ const palette = <int>[
   0xFF009688, 0xFF795548, 0xFF607D8B, 0xFF8BC34A, 0xFF00BCD4, 0xFF673AB7, 0xFFFF5722, 0xFFCDDC39,
 ];
 
+/// The [palette] colour closest to [color] (main categories always use a palette colour).
+int nearestPaletteColor(int color) {
+  if (palette.contains(color)) return color;
+  int dist(int a) {
+    final c = Color(a), t = Color(color);
+    final dr = c.r - t.r, dg = c.g - t.g, db = c.b - t.b;
+    return ((dr * dr + dg * dg + db * db) * 1e6).round();
+  }
+  return palette.reduce((a, b) => dist(a) <= dist(b) ? a : b);
+}
+
+/// Subcategory shades go from -[maxShade] (darkest) to +[maxShade] (lightest); 0 = the main
+/// category's own colour.
+const maxShade = 4;
+
+/// [base] made lighter (shade > 0) or darker (shade < 0), keeping its hue.
+int shadeColor(int base, int shade) {
+  if (shade == 0) return base;
+  final hsl = HSLColor.fromColor(Color(base));
+  final t = shade.clamp(-maxShade, maxShade) / (maxShade + 1);
+  final l = hsl.lightness;
+  final shaded = t > 0 ? l + (0.95 - l) * t : l + (l - 0.08) * t;
+  return hsl.withLightness(shaded.clamp(0.0, 1.0)).toColor().toARGB32();
+}
+
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 DateTime today() => dateOnly(DateTime.now());
 String isoDate(DateTime d) =>
@@ -146,9 +171,15 @@ class Category {
   int id;
   String name;
   int? parent;
+  /// Palette colour of a main category. A subcategory shows its parent's colour with [shade]
+  /// applied ([Data.categoryColor]); its own [color] just mirrors the parent's.
   int color;
+  /// Lighter (> 0) or darker (< 0) variant of the parent's colour; subcategories only.
+  int shade;
   OpType defaultType;
   bool favorite;
+  /// Archived: kept in lists and reports, but not offered for new operations.
+  bool archived;
   SpecialCat special;
   int order;
   DateTime? lastUsed;
@@ -157,8 +188,10 @@ class Category {
     required this.name,
     this.parent,
     required this.color,
+    this.shade = 0,
     this.defaultType = OpType.expense,
     this.favorite = false,
+    this.archived = false,
     this.special = SpecialCat.none,
     this.order = 0,
     this.lastUsed,
@@ -168,8 +201,10 @@ class Category {
         'name': name,
         'parent': parent,
         'color': color,
+        'shade': shade,
         'type': defaultType.name,
         'fav': favorite,
+        'archived': archived,
         'special': special.name,
         'order': order,
         'lastUsed': lastUsed == null ? null : isoDate(lastUsed!),
@@ -179,8 +214,10 @@ class Category {
         name: j['name'],
         parent: j['parent'],
         color: j['color'],
+        shade: j['shade'] ?? 0,
         defaultType: OpType.values.byName(j['type'] ?? 'expense'),
         favorite: j['fav'] ?? false,
+        archived: j['archived'] ?? false,
         special: SpecialCat.values.byName(j['special'] ?? 'none'),
         order: j['order'] ?? 0,
         lastUsed: j['lastUsed'] == null ? null : parseIso(j['lastUsed']),
@@ -483,8 +520,28 @@ class Data {
     d.templates = [for (final e in j['templates'] ?? []) Template.fromJson(e)];
     d.recurring = [for (final e in j['recurring'] ?? []) RecurringOrder.fromJson(e)];
     d.settings = Settings.fromJson(j['settings'] ?? {});
+    d.normalizeCategoryColors();
     d.sort();
     return d;
+  }
+
+  /// Main categories get a palette colour and subcategories mirror their parent's, so every
+  /// colour can be chosen again in the category form (older data could hold any colour).
+  void normalizeCategoryColors() {
+    for (final c in categories) {
+      final p = category(c.parent);
+      if (p == null) {
+        c.color = nearestPaletteColor(c.color);
+        c.shade = 0;
+      }
+    }
+    for (final c in categories) {
+      final p = category(c.parent);
+      if (p != null) {
+        c.color = p.color;
+        c.shade = c.shade.clamp(-maxShade, maxShade);
+      }
+    }
   }
 
   void sort() => operations.sort((a, b) {
@@ -517,7 +574,16 @@ class Data {
     return c.parent ?? c.id;
   }
 
-  int categoryColor(int? id) => category(id)?.color ?? 0xFF9E9E9E;
+  /// Shown colour: a main category's palette colour, or a subcategory's shade of its parent's.
+  int categoryColor(int? id) {
+    final c = category(id);
+    if (c == null) return 0xFF9E9E9E;
+    final p = category(c.parent);
+    return p == null ? c.color : shadeColor(p.color, c.shade);
+  }
+
+  /// Archived, by itself or through its main category: not offered for new operations.
+  bool isArchived(Category c) => c.archived || (category(c.parent)?.archived ?? false);
 
   List<Category> children(int? parent) =>
       categories.where((c) => c.parent == parent && c.special == SpecialCat.none).toList()..sort((a, b) => a.order.compareTo(b.order));
@@ -800,7 +866,11 @@ class Data {
     final c = category(id);
     if (c == null || c.special != SpecialCat.none) return;
     for (final ch in categories.where((x) => x.parent == id)) {
-      ch.parent = c.parent;
+      // lifted to main categories: they take the palette colour they were shades of
+      ch
+        ..parent = c.parent
+        ..color = c.color
+        ..shade = 0;
     }
     categories.removeWhere((x) => x.id == id);
     for (final o in operations.where((o) => o.category == id)) {

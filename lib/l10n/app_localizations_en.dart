@@ -887,6 +887,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its operations will stay, “uncategorized”. Subcategories move up one level.';
 
   @override
+  String get archived => 'Archived';
+
+  @override
+  String get archiveCategory => 'Archived';
+
+  @override
+  String get archiveCategoryHint =>
+      'Not offered for new operations; it stays in reports and in the operations already recorded.';
+
+  @override
+  String get archivedWithMain => 'Archived together with its main category.';
+
+  @override
+  String get categoryShade => 'Shade of the main category\'s colour';
+
+  @override
+  String get shadeDarker => 'Darker';
+
+  @override
+  String get shadeLighter => 'Lighter';
+
+  @override
+  String get shadeSame => 'Same as the main category';
+
+  @override
   String get addAccount => 'Add account';
 
   @override

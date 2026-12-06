@@ -1670,6 +1670,54 @@ abstract class AppLocalizations {
   /// **'Its operations will stay, “uncategorized”. Subcategories move up one level.'**
   String get deleteCategoryBody;
 
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @archiveCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archiveCategory;
+
+  /// No description provided for @archiveCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not offered for new operations; it stays in reports and in the operations already recorded.'**
+  String get archiveCategoryHint;
+
+  /// No description provided for @archivedWithMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived together with its main category.'**
+  String get archivedWithMain;
+
+  /// No description provided for @categoryShade.
+  ///
+  /// In en, this message translates to:
+  /// **'Shade of the main category\'s colour'**
+  String get categoryShade;
+
+  /// No description provided for @shadeDarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker'**
+  String get shadeDarker;
+
+  /// No description provided for @shadeLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter'**
+  String get shadeLighter;
+
+  /// No description provided for @shadeSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the main category'**
+  String get shadeSame;
+
   /// No description provided for @addAccount.
   ///
   /// In en, this message translates to:

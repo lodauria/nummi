@@ -39,7 +39,7 @@ Widget categoryAvatar(Data d, int? categoryId, {double size = 42}) {
     SpecialCat.adjustment => Icons.tune,
     _ => null,
   };
-  return Avatar(text: c?.name ?? '?', color: c?.color ?? 0xFF9E9E9E, size: size, icon: c == null ? Icons.help_outline : icon);
+  return Avatar(text: c?.name ?? '?', color: d.categoryColor(categoryId), size: size, icon: c == null ? Icons.help_outline : icon);
 }
 
 class SectionCard extends StatelessWidget {
@@ -461,6 +461,38 @@ class ColorChooser extends StatelessWidget {
             ),
           ),
       ]);
+}
+
+/// Lighter / darker variant of a subcategory's main colour ([shadeColor]), with a preview dot.
+class ShadeSlider extends StatelessWidget {
+  final int base;
+  final int value;
+  final ValueChanged<int> onChanged;
+  const ShadeSlider({super.key, required this.base, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final shown = Color(shadeColor(base, value));
+    // uniform track: the middle is "same colour", not an empty half
+    final track = Color(base).withValues(alpha: 0.3);
+    return Row(children: [
+      Container(width: 36, height: 36, decoration: BoxDecoration(color: shown, shape: BoxShape.circle)),
+      Expanded(
+        child: Slider(
+          min: -maxShade.toDouble(),
+          max: maxShade.toDouble(),
+          divisions: maxShade * 2,
+          value: value.toDouble(),
+          activeColor: track,
+          inactiveColor: track,
+          thumbColor: shown,
+          // no visible labels; screen readers still say darker / lighter
+          semanticFormatterCallback: (v) => v == 0 ? l.shadeSame : (v < 0 ? l.shadeDarker : l.shadeLighter),
+          onChanged: (v) => onChanged(v.round()),
+        ),
+      ),
+    ]);
+  }
 }
 
 /// Period bar: ‹ title ›
