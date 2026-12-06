@@ -13,6 +13,7 @@ import 'drive_backup.dart';
 import 'format.dart';
 import 'l10n/l10n.dart';
 import 'model.dart';
+import 'stats.dart';
 import 'vault.dart';
 
 enum Gate { loading, onboarding, locked, open }
@@ -63,7 +64,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The month shown by the Operazioni / Anteprima / Report tabs.
+  /// The month shown by the Operations and Overview tabs (and the year around it).
   DateTime cursor = today();
   final OpFilter homeFilter = OpFilter();
 
@@ -84,6 +85,38 @@ class AppState extends ChangeNotifier {
   /// Shows the month containing [day] (chosen in the month picker).
   void showMonth(DateTime day) {
     cursor = dateOnly(day);
+    notifyListeners();
+  }
+
+  /// Riepilogo shows the year of [month] instead of the month.
+  bool summaryByYear = false;
+
+  int get shownYear => month.start.year;
+  Period get year => statYear(shownYear, data.settings.firstDayOfMonth);
+  bool get canShiftYearForward => year.hasNextUpTo(today());
+  bool get canShiftYearBack => year.hasPreviousFrom(data.firstOperationDate());
+
+  /// Moves [cursor] by [delta] years, keeping the month (never past today).
+  void shiftYear(int delta) {
+    if (delta > 0 && !canShiftYearForward) return;
+    if (delta < 0 && !canShiftYearBack) return;
+    // day capped at 28 so the date stays in the same month period
+    final c = DateTime(cursor.year + delta, cursor.month, cursor.day > 28 ? 28 : cursor.day);
+    final now = today();
+    cursor = c.isAfter(now) ? now : c;
+    notifyListeners();
+  }
+
+  void setSummaryByYear(bool byYear) {
+    summaryByYear = byYear;
+    notifyListeners();
+  }
+
+  /// From Report: shows the month containing [day], or its year with [byYear].
+  void showInSummary(DateTime day, {required bool byYear}) {
+    final now = today();
+    cursor = day.isAfter(now) ? now : dateOnly(day);
+    summaryByYear = byYear;
     notifyListeners();
   }
 

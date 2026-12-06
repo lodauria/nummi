@@ -47,8 +47,7 @@ class SectionCard extends StatelessWidget {
   final Widget? trailing;
   final Widget child;
   final EdgeInsets padding;
-  final VoidCallback? onMore;
-  const SectionCard({super.key, this.title, this.trailing, required this.child, this.padding = const EdgeInsets.all(16), this.onMore});
+  const SectionCard({super.key, this.title, this.trailing, required this.child, this.padding = const EdgeInsets.all(16)});
   @override
   Widget build(BuildContext context) => Card(
         child: Padding(
@@ -62,11 +61,6 @@ class SectionCard extends StatelessWidget {
               const SizedBox(height: 10),
             ],
             child,
-            if (onMore != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(onPressed: onMore, child: Text(context.l10n.fullReport)),
-              ),
           ]),
         ),
       );
@@ -216,11 +210,24 @@ class LineChart extends StatelessWidget {
   final List<String> xLabels;
   final double height;
   final String currency;
-  const LineChart({super.key, required this.series, required this.xLabels, this.height = 180, required this.currency});
+  /// Number of x positions, at least the longest series: a year still in progress keeps
+  /// room on the right instead of being stretched.
+  final int? slots;
+  /// Index drawn with a dot, e.g. the month being looked at.
+  final int? highlight;
+  /// Value drawn as a dashed line (an average, zero); the fill under each line goes to it.
+  final int? reference;
+  const LineChart({super.key, required this.series, required this.xLabels, this.height = 180, required this.currency, this.slots, this.highlight, this.reference});
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return SizedBox(height: height, child: CustomPaint(size: Size.infinite, painter: _LinePainter(series, xLabels, cs.outlineVariant, cs.onSurfaceVariant, currency)));
+    return SizedBox(
+      height: height,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _LinePainter(series, xLabels, cs.outlineVariant, cs.onSurfaceVariant, currency, slots, highlight, reference, Theme.of(context).cardTheme.color ?? cs.surface),
+      ),
+    );
   }
 }
 
@@ -230,7 +237,11 @@ class _LinePainter extends CustomPainter {
   final Color grid;
   final Color text;
   final String currency;
-  _LinePainter(this.series, this.labels, this.grid, this.text, this.currency);
+  final int? slots;
+  final int? highlight;
+  final int? reference;
+  final Color surface;
+  _LinePainter(this.series, this.labels, this.grid, this.text, this.currency, this.slots, this.highlight, this.reference, this.surface);
 
   TextPainter _tp(String s, double size) =>
       TextPainter(text: TextSpan(text: s, style: TextStyle(color: text, fontSize: size)), textDirection: TextDirection.ltr)..layout();
@@ -244,8 +255,12 @@ class _LinePainter extends CustomPainter {
         minV = math.min(minV, x);
       }
     }
-    final top = _tp(fmtMoneyShort(maxV, currency), 10);
-    final left = top.width + 6;
+    if (reference != null) {
+      maxV = math.max(maxV, reference!);
+      minV = math.min(minV, reference!);
+    }
+    final ticks = [for (var i = 0; i <= 3; i++) _tp(fmtMoneyShort((maxV - (maxV - minV) * i / 3).round(), currency), 10)];
+    final left = ticks.map((t) => t.width).reduce(math.max) + 6;
     final plot = Rect.fromLTRB(left, 6, s.width - 4, s.height - 18);
     final gp = Paint()
       ..color = grid
@@ -253,15 +268,27 @@ class _LinePainter extends CustomPainter {
     for (var i = 0; i <= 3; i++) {
       final y = plot.top + plot.height * i / 3;
       c.drawLine(Offset(plot.left, y), Offset(plot.right, y), gp);
-      final v = maxV - (maxV - minV) * i / 3;
-      final tp = _tp(fmtMoneyShort(v.round(), currency), 10);
+      final tp = ticks[i];
       tp.paint(c, Offset(left - tp.width - 4, y - tp.height / 2));
     }
-    final n = series.isEmpty ? 0 : series.first.$2.length;
+    var n = slots ?? 0;
+    for (final (_, v) in series) {
+      n = math.max(n, v.length);
+    }
     if (n == 0) return;
     double x(int i) => n == 1 ? plot.center.dx : plot.left + plot.width * i / (n - 1);
     double y(int v) => plot.bottom - plot.height * (v - minV) / (maxV - minV);
+    final base = reference == null ? plot.bottom : y(reference!);
+    if (reference != null) {
+      final rp = Paint()
+        ..color = text.withValues(alpha: 0.6)
+        ..strokeWidth = 1.2;
+      for (var dx = plot.left; dx < plot.right; dx += 8) {
+        c.drawLine(Offset(dx, base), Offset(math.min(dx + 4, plot.right), base), rp);
+      }
+    }
     for (final (col, values) in series) {
+      if (values.isEmpty) continue;
       final path = Path();
       for (var i = 0; i < values.length; i++) {
         i == 0 ? path.moveTo(x(i), y(values[i])) : path.lineTo(x(i), y(values[i]));
@@ -272,10 +299,16 @@ class _LinePainter extends CustomPainter {
         ..strokeWidth = 2.2
         ..strokeJoin = StrokeJoin.round);
       final fill = Path.from(path)
-        ..lineTo(x(values.length - 1), plot.bottom)
-        ..lineTo(x(0), plot.bottom)
+        ..lineTo(x(values.length - 1), base)
+        ..lineTo(x(0), base)
         ..close();
       c.drawPath(fill, Paint()..color = col.withValues(alpha: 0.08));
+      final h = highlight;
+      if (h != null && h >= 0 && h < values.length) {
+        final o = Offset(x(h), y(values[h]));
+        c.drawCircle(o, 5.5, Paint()..color = surface);
+        c.drawCircle(o, 4, Paint()..color = col);
+      }
     }
     final step = math.max(1, (n / 7).ceil());
     for (var i = 0; i < labels.length && i < n; i += step) {
@@ -291,15 +324,14 @@ class _LinePainter extends CustomPainter {
 /// Ring chart of shares.
 class DonutChart extends StatelessWidget {
   final List<(Color, int)> parts;
-  final Widget? center;
   final double size;
   final double stroke;
-  const DonutChart({super.key, required this.parts, this.center, this.size = 150, this.stroke = 18});
+  const DonutChart({super.key, required this.parts, this.size = 150, this.stroke = 18});
   @override
   Widget build(BuildContext context) => SizedBox(
         width: size,
         height: size,
-        child: CustomPaint(painter: _DonutPainter(parts, Theme.of(context).colorScheme.surfaceContainerHighest, stroke), child: Center(child: center)),
+        child: CustomPaint(painter: _DonutPainter(parts, Theme.of(context).colorScheme.surfaceContainerHighest, stroke)),
       );
 }
 
@@ -332,76 +364,40 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
-/// Category breakdown: donut + legend rows with share and amount.
-class CategoryBreakdown extends StatelessWidget {
-  final Data data;
-  final List<(int?, int)> rows;
-  final double donut;
-  final int maxRows;
-  const CategoryBreakdown({super.key, required this.data, required this.rows, this.donut = 120, this.maxRows = 6});
+/// A row of a breakdown: avatar, name, bar with its percentage, amount, chevron when tappable.
+class StatRow extends StatelessWidget {
+  final Widget leading;
+  final String name;
+  final Color color;
+  final int amount;
+  /// The bar and the percentage are [amount] / [total].
+  final int total;
+  final String currency;
+  final VoidCallback? onTap;
+  const StatRow({super.key, required this.leading, required this.name, required this.color, required this.amount, required this.total, required this.currency, this.onTap});
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final cur = data.settings.currency;
-    if (rows.isEmpty) return const EmptyState();
-    final total = rows.fold<int>(0, (s, e) => s + e.$2);
-    final shown = rows.take(maxRows).toList();
-    final rest = rows.skip(maxRows).fold<int>(0, (s, e) => s + e.$2);
-    return Row(children: [
-      DonutChart(
-        size: donut,
-        parts: [for (final e in rows) (Color(data.categoryColor(e.$1)), e.$2)],
-        center: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(context.l10n.total, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
-          FittedBox(child: Text(fmtMoney(total, cur), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-        ]),
-      ),
-      const SizedBox(width: 14),
-      Expanded(
-        child: Column(children: [
-          for (final e in shown) _row(context, Color(data.categoryColor(e.$1)), data.categoryName(e.$1), e.$2, total, cur),
-          if (rest > 0) _row(context, Colors.grey, context.l10n.other, rest, total, cur),
-        ]),
-      ),
-    ]);
-  }
-
-  Widget _row(BuildContext context, Color c, String name, int v, int total, String cur) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [
-          Dot(c),
-          const SizedBox(width: 8),
-          Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
-          Text(fmtPercent(v / total * 100), style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          const SizedBox(width: 8),
-          Text(fmtMoney(v, cur), style: const TextStyle(fontWeight: FontWeight.w600)),
-        ]),
-      );
-}
-
-/// Horizontal bars (categories in period, tags).
-class HBars extends StatelessWidget {
-  final List<(String, Color, int)> rows;
-  final String currency;
-  const HBars({super.key, required this.rows, required this.currency});
-  @override
-  Widget build(BuildContext context) {
-    if (rows.isEmpty) return const EmptyState();
-    final maxV = rows.map((r) => r.$3).reduce(math.max);
-    return Column(children: [
-      for (final (name, col, v) in rows)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Expanded(child: Text(name, overflow: TextOverflow.ellipsis)), Text(fmtMoney(v, currency), style: const TextStyle(fontWeight: FontWeight.w600))]),
-            const SizedBox(height: 4),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: maxV == 0 ? 0 : v / maxV, minHeight: 8, color: col, backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest),
-            ),
-          ]),
+    final share = total == 0 ? 0.0 : amount / total;
+    return ListTile(
+      onTap: onTap,
+      leading: leading,
+      title: Row(children: [
+        Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
+        const SizedBox(width: 8),
+        Text(fmtMoney(amount, currency), style: const TextStyle(fontWeight: FontWeight.w600)),
+      ]),
+      subtitle: Row(children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(value: share, minHeight: 5, color: color, backgroundColor: cs.surfaceContainerHighest),
+          ),
         ),
-    ]);
+        SizedBox(width: 44, child: Text(fmtPercent(share * 100), textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
+      ]),
+      trailing: onTap != null ? Icon(Icons.chevron_right, color: cs.onSurfaceVariant) : const SizedBox(width: 24),
+    );
   }
 }
 

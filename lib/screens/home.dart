@@ -5,6 +5,7 @@ import '../format.dart';
 import '../l10n/l10n.dart';
 import '../model.dart';
 import '../state.dart';
+import '../stats.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'data_screens.dart';
@@ -21,14 +22,14 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int tab = 0;
-  int year = DateTime.now().year;
+  /// Year shown by Report; null = the year of the current month.
+  int? reportYear;
   bool expanded = false;
 
   List<(IconData, IconData, String)> _tabs(AppLocalizations l) => [
         (Icons.home_outlined, Icons.home, l.tabOperations),
         (Icons.style_outlined, Icons.style, l.tabOverview),
-        (Icons.bar_chart_outlined, Icons.bar_chart, l.tabSummary),
-        (Icons.pie_chart_outline, Icons.pie_chart, l.tabReports),
+        (Icons.insights_outlined, Icons.insights, l.tabReports),
       ];
 
   void push(Widget Function() page) => Navigator.of(context).push(MaterialPageRoute(
@@ -45,31 +46,53 @@ class _HomeShellState extends State<HomeShell> {
     // The header is the net of what the Operazioni list shows, so it follows the filter.
     final net = d.listedOps(s.homeFilter, month).fold<int>(0, (a, o) => a + o.signed);
 
-    final firstYear = (d.firstOperationDate() ?? today()).year;
-    final title = tab == 2
-        ? PeriodBar(
-            title: '$year',
-            color: Colors.white,
-            onPrev: year > firstYear ? () => setState(() => year--) : null,
-            onNext: year < today().year ? () => setState(() => year++) : null,
-          )
-        : PeriodBar(
-            title: monthTitle(month.start, month.end),
-            color: Colors.white,
-            onPrev: s.canShiftBack ? () => s.shiftMonth(-1) : null,
-            onNext: s.canShiftForward ? () => s.shiftMonth(1) : null,
-            titleTooltip: l.chooseMonth,
-            onTitleTap: () async {
-              final m = await pickMonth(context, shown: s.cursor, first: d.firstOperationDate(), firstDayOfMonth: d.settings.firstDayOfMonth);
-              if (m != null) s.showMonth(m);
-            },
-          );
+    final fd = d.settings.firstDayOfMonth;
+    final ry = reportYear ?? monthPeriod(today(), fd).start.year;
+    final ryPeriod = statYear(ry, fd);
+    final PeriodBar title;
+    if (tab == 2) {
+      title = PeriodBar(
+        title: '$ry',
+        color: Colors.white,
+        onPrev: ryPeriod.hasPreviousFrom(d.firstOperationDate()) ? () => setState(() => reportYear = ry - 1) : null,
+        onNext: ryPeriod.hasNextUpTo(today()) ? () => setState(() => reportYear = ry + 1) : null,
+      );
+    } else if (tab == 1 && s.summaryByYear) {
+      title = PeriodBar(
+        title: '${s.shownYear}',
+        color: Colors.white,
+        onPrev: s.canShiftYearBack ? () => s.shiftYear(-1) : null,
+        onNext: s.canShiftYearForward ? () => s.shiftYear(1) : null,
+      );
+    } else {
+      title = PeriodBar(
+        title: monthTitle(month.start, month.end),
+        color: Colors.white,
+        onPrev: s.canShiftBack ? () => s.shiftMonth(-1) : null,
+        onNext: s.canShiftForward ? () => s.shiftMonth(1) : null,
+        titleTooltip: l.chooseMonth,
+        onTitleTap: () async {
+          final m = await pickMonth(context, shown: s.cursor, first: d.firstOperationDate(), firstDayOfMonth: d.settings.firstDayOfMonth);
+          if (m != null) s.showMonth(m);
+        },
+      );
+    }
 
     final body = switch (tab) {
       0 => OperationsTab(state: s),
-      1 => ReviewTab(state: s),
-      2 => SummaryTab(state: s, year: year),
-      _ => ReportTab(state: s, onFull: (kind) => push(() => FullReportScreen(state: s, kind: kind))),
+      1 => OverviewTab(state: s),
+      _ => ReportTab(
+          state: s,
+          year: ry,
+          onYear: () {
+            s.showInSummary(ryPeriod.end, byYear: true);
+            setState(() => tab = 1);
+          },
+          onMonth: (p) {
+            s.showInSummary(p.start, byYear: false);
+            setState(() => tab = 1);
+          },
+        ),
     };
 
     return Scaffold(
@@ -228,7 +251,7 @@ class _HomeShellState extends State<HomeShell> {
         item(Icons.extension_outlined, l.categories, () => go(() => CategoriesScreen(state: s))),
         item(Icons.file_copy_outlined, l.templates, () => go(() => TemplatesScreen(state: s))),
         const Divider(),
-        item(Icons.dashboard_customize_outlined, l.uncategorized, () => go(() => SimpleOpsScreen(state: s, kind: OpsList.uncategorized))),
+        item(Icons.help_outline, l.uncategorized, () => go(() => SimpleOpsScreen(state: s, kind: OpsList.uncategorized))),
         item(Icons.hourglass_empty, l.history, () => go(() => HistoryScreen(state: s))),
         item(Icons.repeat, l.recurringOrders, () => go(() => RecurringScreen(state: s))),
         item(Icons.event_repeat, l.plannedOperations, () => go(() => SimpleOpsScreen(state: s, kind: OpsList.planned))),

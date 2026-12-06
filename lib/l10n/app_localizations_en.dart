@@ -49,12 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balance => 'Balance';
 
   @override
-  String get total => 'Total';
-
-  @override
-  String get other => 'Other';
-
-  @override
   String get account => 'Account';
 
   @override
@@ -92,9 +86,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentMonth => 'Current month';
-
-  @override
-  String get fullReport => 'FULL REPORT';
 
   @override
   String get dateFrom => 'From date';
@@ -461,10 +452,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabOverview => 'Overview';
 
   @override
-  String get tabSummary => 'Summary';
+  String get tabReports => 'Reports';
 
   @override
-  String get tabReports => 'Reports';
+  String get tags => 'Tags';
+
+  @override
+  String get yearGain => 'In profit';
+
+  @override
+  String get yearLoss => 'At a loss';
+
+  @override
+  String get savingsTrendCaption =>
+      'Income minus expenses since the start of the year: above zero you are saving.';
+
+  @override
+  String get monthlyAverage => 'Monthly average';
+
+  @override
+  String get vsAverage => 'Compared with the average';
+
+  @override
+  String get shareOfTotal => 'Share of total';
+
+  @override
+  String get subcategories => 'Subcategories';
+
+  @override
+  String get byCategory => 'By category';
+
+  @override
+  String get trendLast12 => 'Last 12 months';
+
+  @override
+  String get trendByMonth => 'Month by month';
 
   @override
   String get filter => 'Filter';
@@ -649,47 +671,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String yearTitle(String year) {
     return 'Year $year';
   }
-
-  @override
-  String yearTotals(String income, String expenses) {
-    return 'Income $income  ·  Expenses $expenses';
-  }
-
-  @override
-  String get mostSpentOn => 'Most spent on ';
-
-  @override
-  String get reportOperations => 'Operations report';
-
-  @override
-  String get reportBalance => 'Balance report';
-
-  @override
-  String get reportCategoriesInPeriod => 'Categories in the period';
-
-  @override
-  String get reportTags => 'Tags report';
-
-  @override
-  String get expensesByCategory => 'Expenses by category';
-
-  @override
-  String get incomeByCategory => 'Income by category';
-
-  @override
-  String get tagsExpenses => 'Tags (expenses)';
-
-  @override
-  String get periodStart => 'Start of period';
-
-  @override
-  String get periodEnd => 'End of period';
-
-  @override
-  String get addTagsHint => 'Add tags to operations to see them here.';
-
-  @override
-  String get week => 'Week';
 
   @override
   String get month => 'Month';

@@ -144,8 +144,6 @@ Period monthPeriod(DateTime d, int firstDay) {
   return Period(start, end);
 }
 
-Period yearPeriod(int year) => Period(DateTime(year, 1, 1), DateTime(year, 12, 31));
-
 class Account {
   int id;
   String name;
@@ -653,20 +651,6 @@ class Data {
       if (o.type == type && p.contains(o.date)) {
         final k = rootCategory(o.category);
         map[k] = (map[k] ?? 0) + o.amountCents;
-      }
-    }
-    final list = map.entries.map((e) => (e.key, e.value)).toList()..sort((a, b) => b.$2.compareTo(a.$2));
-    return list;
-  }
-
-  /// Amount per tag in a period for one type.
-  List<(String, int)> byTag(Period p, OpType type, {DateTime? now}) {
-    final map = <String, int>{};
-    for (final o in statOps(now: now)) {
-      if (o.type == type && p.contains(o.date)) {
-        for (final t in o.tags) {
-          map[t] = (map[t] ?? 0) + o.amountCents;
-        }
       }
     }
     final list = map.entries.map((e) => (e.key, e.value)).toList()..sort((a, b) => b.$2.compareTo(a.$2));

@@ -176,18 +176,6 @@ abstract class AppLocalizations {
   /// **'Balance'**
   String get balance;
 
-  /// No description provided for @total.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get total;
-
-  /// Chart slice grouping the smaller categories.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get other;
-
   /// No description provided for @account.
   ///
   /// In en, this message translates to:
@@ -265,12 +253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current month'**
   String get currentMonth;
-
-  /// No description provided for @fullReport.
-  ///
-  /// In en, this message translates to:
-  /// **'FULL REPORT'**
-  String get fullReport;
 
   /// No description provided for @dateFrom.
   ///
@@ -878,17 +860,77 @@ abstract class AppLocalizations {
   /// **'Overview'**
   String get tabOverview;
 
-  /// No description provided for @tabSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Summary'**
-  String get tabSummary;
-
   /// No description provided for @tabReports.
   ///
   /// In en, this message translates to:
   /// **'Reports'**
   String get tabReports;
+
+  /// No description provided for @tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tags;
+
+  /// No description provided for @yearGain.
+  ///
+  /// In en, this message translates to:
+  /// **'In profit'**
+  String get yearGain;
+
+  /// No description provided for @yearLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'At a loss'**
+  String get yearLoss;
+
+  /// No description provided for @savingsTrendCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Income minus expenses since the start of the year: above zero you are saving.'**
+  String get savingsTrendCaption;
+
+  /// No description provided for @monthlyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly average'**
+  String get monthlyAverage;
+
+  /// No description provided for @vsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the average'**
+  String get vsAverage;
+
+  /// No description provided for @shareOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of total'**
+  String get shareOfTotal;
+
+  /// No description provided for @subcategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategories'**
+  String get subcategories;
+
+  /// No description provided for @byCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get byCategory;
+
+  /// No description provided for @trendLast12.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get trendLast12;
+
+  /// No description provided for @trendByMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get trendByMonth;
 
   /// No description provided for @filter.
   ///
@@ -1219,84 +1261,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Year {year}'**
   String yearTitle(String year);
-
-  /// No description provided for @yearTotals.
-  ///
-  /// In en, this message translates to:
-  /// **'Income {income}  ·  Expenses {expenses}'**
-  String yearTotals(String income, String expenses);
-
-  /// Followed by a category avatar and name.
-  ///
-  /// In en, this message translates to:
-  /// **'Most spent on '**
-  String get mostSpentOn;
-
-  /// No description provided for @reportOperations.
-  ///
-  /// In en, this message translates to:
-  /// **'Operations report'**
-  String get reportOperations;
-
-  /// No description provided for @reportBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance report'**
-  String get reportBalance;
-
-  /// No description provided for @reportCategoriesInPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Categories in the period'**
-  String get reportCategoriesInPeriod;
-
-  /// No description provided for @reportTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Tags report'**
-  String get reportTags;
-
-  /// No description provided for @expensesByCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Expenses by category'**
-  String get expensesByCategory;
-
-  /// No description provided for @incomeByCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Income by category'**
-  String get incomeByCategory;
-
-  /// No description provided for @tagsExpenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Tags (expenses)'**
-  String get tagsExpenses;
-
-  /// No description provided for @periodStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start of period'**
-  String get periodStart;
-
-  /// No description provided for @periodEnd.
-  ///
-  /// In en, this message translates to:
-  /// **'End of period'**
-  String get periodEnd;
-
-  /// No description provided for @addTagsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add tags to operations to see them here.'**
-  String get addTagsHint;
-
-  /// No description provided for @week.
-  ///
-  /// In en, this message translates to:
-  /// **'Week'**
-  String get week;
 
   /// No description provided for @month.
   ///

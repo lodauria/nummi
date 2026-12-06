@@ -12,6 +12,7 @@ import 'package:nummi/format.dart';
 import 'package:nummi/l10n/l10n.dart';
 import 'package:nummi/model.dart';
 import 'package:nummi/state.dart';
+import 'package:nummi/stats.dart';
 import 'package:nummi/vault.dart';
 
 void main() {
@@ -101,9 +102,9 @@ void main() {
     d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 500, category: cat, tags: ['x'], date: DateTime(2026, 11, 20), account: a));
     d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 800, date: DateTime(2026, 12, 17), account: a));
     expect(d.totals(month, now: now), (0, 1000));
-    expect(d.totals(yearPeriod(2026), now: now), (0, 1000));
+    expect(d.totals(statYear(2026, 1), now: now), (0, 1000));
     expect(d.byCategory(month, OpType.expense, now: now), [(cat, 1000)]);
-    expect(d.byTag(month, OpType.expense, now: now), [('x', 1000)]);
+    expect(d.tagTotals(month, now: now), [('x', 0, 1000)]);
     expect(d.bookedOps(now: now).length, 1);
     expect(d.filtered(OpFilter(), until: now).length, 1);
     // without a limit (CSV export) every operation is kept

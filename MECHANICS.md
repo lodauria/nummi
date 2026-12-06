@@ -35,17 +35,18 @@ Platform: Android app built with Flutter.
   included, so they follow the Operazioni filter (`Data.listedOps`, `groupedOps`). The two legs of
   a transfer between included accounts cancel out; with only incomes or only expenses selected,
   one leg is listed and counts.
-* **Today is the limit**: lists, totals and reports (Operazioni, Anteprima, Riassunto, Report,
+* **Today is the limit**: lists, totals and reports (Operazioni, Riepilogo, Report,
   Cronologia, Senza categoria) only use operations dated up to today (`Data.bookedOps`,
   `statOps`); later ones appear only in Operazioni programmate and in "previsto". The arrows
-  stop at the current month / year / week (`Period.hasNextUpTo`) and, going back, at the one
+  stop at the current month / year (`Period.hasNextUpTo`) and, going back, at the one
   holding the first operation (`Data.firstOperationDate`, `Period.hasPreviousFrom`). CSV
   export keeps every operation.
-* **Month picker**: tapping the month title (Operazioni, Anteprima, Report) slides down from
+* **Month picker**: tapping the month title (Operazioni, Riepilogo by month) slides down from
   the top a year with its 12 months, limited the same way, and a "Mese corrente" button
   (`pickMonth`). The title looks the same as before, with no extra icon.
 * **Month period** starts on the "first day of the month" setting (default 1); if today is before
-  it, the period began last month (`monthPeriod`). Week = locale's first day; year = calendar.
+  it, the period began last month (`monthPeriod`). Riepilogo Anno and Report use the year's
+  twelve month periods (`statYear`; with first day 1 it is the calendar year).
 * **Exclude transfers from statistics**: default **true** (`Data.statOps`).
 * **Recurring** (`Frequency`, 11 values): every day, week, 2 weeks, 3 weeks, month, 2, 3, 4,
   6 months, year, 2 years; optional end date only. Due occurrences are booked at unlock / resume
@@ -71,9 +72,17 @@ Platform: Android app built with Flutter.
   category for a new or edited operation, template or recurring order (`Data.isArchived`;
   archiving a main category archives its subcategories too). Existing operations, templates and
   recurring orders keep their category; an archived main category takes no new subcategories.
-* **Reports**: operations per day (line), account balance per day (line), category summary with
-  children rolled into parents (pie), categories in period, tags, yearly statistics per month with
-  top category (pie). Report tab + full report (week/month/year).
+* **Riepilogo**: the month or the year (Mese | Anno, `AppState.summaryByYear`) by top-level
+  category for expenses and incomes (bar, percentage, amount) and by tag (amounts only: an
+  operation can have several tags). A row opens the **detail page** (`StatsDetailScreen`):
+  for a category the total, share and monthly average (and, for a month, the difference from
+  it); for a tag its expense and income amounts and the net; then a line of the last
+  12 months or of the year's months, subcategories (or, for a tag, categories) and operations.
+  Its arrows move the same month / year.
+* **Report**: one year (`statYear`: the twelve month periods, so with a first day other than 1
+  it does not match the calendar year) with gain / loss, the savings accumulated month by month
+  (line, dashed zero) and one card per month (income, expense, net, expense pie). Tapping the
+  year or a month shows it in Riepilogo. Statistics: `lib/stats.dart`.
 * **Settings defaults**: simple date format on, first month day 1, category in first line off,
   hide tags off, exclude transfers on, default title = category **off**, title required off,
   planned months 12, automatic backups off (10 kept).
@@ -90,7 +99,7 @@ Platform: Android app built with Flutter.
 * **Default categories**: Cibo, Divertimento, Macchina, Casa, Vestiti, Elettronica, Salute e
   bellezza, Bambini (expense) and Lavoro (income), with their subcategories; children share the
   parent's colour. Created in the current language.
-* **UI**: tabs Operazioni / Anteprima / Riassunto / Report, side menu (Conti, Categorie, Template,
+* **UI**: tabs Operazioni / Riepilogo / Report, side menu (Conti, Categorie, Template,
   Senza categoria, Cronologia, Ordini ricorrenti, Operazioni programmate, Trasferimenti, Backup,
   Importa/esporta, Impostazioni). Operation form order: amount via calculator (✕ red / ✓ green),
   category, Spesa/Entrata, title, date, account, tags, note, save as template, recurring +

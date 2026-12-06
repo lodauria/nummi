@@ -49,12 +49,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get balance => 'Saldo';
 
   @override
-  String get total => 'Totale';
-
-  @override
-  String get other => 'Altro';
-
-  @override
   String get account => 'Conto';
 
   @override
@@ -92,9 +86,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get currentMonth => 'Mese corrente';
-
-  @override
-  String get fullReport => 'RAPPORTO COMPLETO';
 
   @override
   String get dateFrom => 'Data da';
@@ -458,13 +449,44 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabOperations => 'Operazioni';
 
   @override
-  String get tabOverview => 'Anteprima';
-
-  @override
-  String get tabSummary => 'Riassunto';
+  String get tabOverview => 'Riepilogo';
 
   @override
   String get tabReports => 'Report';
+
+  @override
+  String get tags => 'Etichette';
+
+  @override
+  String get yearGain => 'In guadagno';
+
+  @override
+  String get yearLoss => 'In perdita';
+
+  @override
+  String get savingsTrendCaption =>
+      'Entrate meno uscite dall\'inizio dell\'anno: sopra lo zero stai risparmiando.';
+
+  @override
+  String get monthlyAverage => 'Media al mese';
+
+  @override
+  String get vsAverage => 'Rispetto alla media';
+
+  @override
+  String get shareOfTotal => 'Sul totale';
+
+  @override
+  String get subcategories => 'Sottocategorie';
+
+  @override
+  String get byCategory => 'Per categoria';
+
+  @override
+  String get trendLast12 => 'Ultimi 12 mesi';
+
+  @override
+  String get trendByMonth => 'Mese per mese';
 
   @override
   String get filter => 'Filtro';
@@ -650,48 +672,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String yearTitle(String year) {
     return 'Anno $year';
   }
-
-  @override
-  String yearTotals(String income, String expenses) {
-    return 'Entrate $income  ·  Spese $expenses';
-  }
-
-  @override
-  String get mostSpentOn => 'Più spese in ';
-
-  @override
-  String get reportOperations => 'Rapporto delle operazioni';
-
-  @override
-  String get reportBalance => 'Rapporto del bilancio';
-
-  @override
-  String get reportCategoriesInPeriod => 'Categorie nel periodo';
-
-  @override
-  String get reportTags => 'Rapporto etichette';
-
-  @override
-  String get expensesByCategory => 'Spese per categoria';
-
-  @override
-  String get incomeByCategory => 'Entrate per categoria';
-
-  @override
-  String get tagsExpenses => 'Etichette (spese)';
-
-  @override
-  String get periodStart => 'Inizio periodo';
-
-  @override
-  String get periodEnd => 'Fine periodo';
-
-  @override
-  String get addTagsHint =>
-      'Aggiungi etichette alle operazioni per vederle qui.';
-
-  @override
-  String get week => 'Settimana';
 
   @override
   String get month => 'Mese';

@@ -28,11 +28,6 @@
     "description": "Plural / section title."
   },
   "balance": "Balance",
-  "total": "Total",
-  "other": "Other",
-  "@other": {
-    "description": "Chart slice grouping the smaller categories."
-  },
   "account": "Account",
   "category": "Category",
   "date": "Date",
@@ -55,7 +50,6 @@
   "@following": {
     "description": "Tooltip of the arrow to the next period."
   },
-  "fullReport": "FULL REPORT",
   "dateFrom": "From date",
   "dateTo": "To date",
   "uncategorized": "Uncategorized",
@@ -362,8 +356,18 @@
   "csvColumns": "date, type (0 = income, 1 = expense), title, amount, note, category, main category, account, tags",
   "tabOperations": "Operations",
   "tabOverview": "Overview",
-  "tabSummary": "Summary",
   "tabReports": "Reports",
+  "tags": "Tags",
+  "yearGain": "In profit",
+  "yearLoss": "At a loss",
+  "savingsTrendCaption": "Income minus expenses since the start of the year: above zero you are saving.",
+  "monthlyAverage": "Monthly average",
+  "vsAverage": "Compared with the average",
+  "shareOfTotal": "Share of total",
+  "subcategories": "Subcategories",
+  "byCategory": "By category",
+  "trendLast12": "Last 12 months",
+  "trendByMonth": "Month by month",
   "filter": "Filter",
   "filterOperations": "Filter operations",
   "exitDemo": "Exit demo",
@@ -477,32 +481,6 @@
       }
     }
   },
-  "yearTotals": "Income {income}  ·  Expenses {expenses}",
-  "@yearTotals": {
-    "placeholders": {
-      "income": {
-        "type": "String"
-      },
-      "expenses": {
-        "type": "String"
-      }
-    }
-  },
-  "mostSpentOn": "Most spent on ",
-  "@mostSpentOn": {
-    "description": "Followed by a category avatar and name."
-  },
-  "reportOperations": "Operations report",
-  "reportBalance": "Balance report",
-  "reportCategoriesInPeriod": "Categories in the period",
-  "reportTags": "Tags report",
-  "expensesByCategory": "Expenses by category",
-  "incomeByCategory": "Income by category",
-  "tagsExpenses": "Tags (expenses)",
-  "periodStart": "Start of period",
-  "periodEnd": "End of period",
-  "addTagsHint": "Add tags to operations to see them here.",
-  "week": "Week",
   "month": "Month",
   "year": "Year",
   "invalidAmount": "Invalid amount",

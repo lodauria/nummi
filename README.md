@@ -37,8 +37,8 @@ behind a PIN or your fingerprint.
   choose which ones count in your totals.
 - **Recurring and planned.** Rent, salary, subscriptions: set them once and they are booked when
   due. See what is planned up to the end of the month.
-- **Reports.** Monthly overview by category, yearly summary, charts of income, expenses and balance
-  over time.
+- **Reports.** Month and year summary by category and tag, per-category trends, savings
+  over the year.
 - **Your data, your way.** Encrypted backups to a file or to your own Google Drive, plus CSV import
   and export for spreadsheets.
 - **Comfortable.** Light and dark theme, English and Italian, amounts in your currency formatted
