@@ -70,5 +70,11 @@ adb devices                        # find its serial, e.g. emulator-5554
 adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Release builds are signed with this PC's debug key (`~/.android/debug.keystore`). Do not lose it,
-or updates will not install over the existing app.
+Release builds are signed with the Google Play **upload key**
+`C:\Users\Lorenzo\Documents\Programmazione\AndroidStudio\nummi-upload.jks` (alias `upload`),
+configured in `android/key.properties` (path and passwords; ignored by git, never commit it or
+print the passwords). Google Play re-signs the app with its own app signing key. Without
+`key.properties`, release builds fall back to the debug key (`~/.android/debug.keystore`).
+Builds for Google Play: `flutter build appbundle` (raise the `+N` build number in `pubspec.yaml`
+for every upload). Apps signed with different keys cannot update each other: a copy installed
+from Google Play cannot be updated by a locally built APK, and vice versa.

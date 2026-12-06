@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nummi — Privacy policy</title>
+<style>
+  :root { --green: #0F7C67; --gold: #B8860B; --ink: #14201C; --paper: #F6F5F0; --muted: #55625d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { border-bottom: 3px solid var(--gold); padding-bottom: 12px; margin-bottom: 24px; }
+  header h1 { margin: 0; color: var(--green); font-size: 2rem; letter-spacing: .5px; }
+  nav a { color: var(--green); font-weight: 600; margin-right: 16px; }
+  h2 { color: var(--green); margin-top: 2.2em; font-size: 1.5rem; }
+  h3 { margin-top: 1.6em; font-size: 1.1rem; }
+  .updated { color: var(--muted); font-size: .9rem; }
+  .summary { background: #fff; border-left: 4px solid var(--green); padding: 12px 18px; border-radius: 4px; }
+  code { background: #e9e7df; padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+  hr { border: 0; border-top: 1px solid #d8d5ca; margin: 48px 0; }
+  a { color: var(--green); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Nummi</h1>
+  <nav><a href="#it">Italiano</a><a href="#en">English</a></nav>
+</header>
+
+<!-- ============================== ITALIANO ============================== -->
+<section id="it" lang="it">
+<h2>Informativa sulla privacy</h2>
+<p class="updated">Ultimo aggiornamento: 6 dicembre 2026</p>
+
+<div class="summary">
+  <p><strong>In breve:</strong> Nummi tiene i tuoi dati solo sul tuo telefono, cifrati. Lo sviluppatore
+  non ha server e non riceve, non vede e non conserva nessun tuo dato. Non ci sono pubblicità,
+  statistiche d'uso o tracciamento. Se lo attivi tu, il backup va sul <em>tuo</em> Google Drive,
+  cifrato con una password che conosci solo tu.</p>
+</div>
+
+<h3>Chi è responsabile</h3>
+<p>Nummi è sviluppata da Lorenzo D'Auria, come sviluppatore indipendente. Per qualsiasi
+domanda su questa informativa scrivi a <a href="mailto:lorenzodauria97@gmail.com">lorenzodauria97@gmail.com</a>.</p>
+
+<h3>Quali dati usa l'app</h3>
+<p>Nummi conserva sul telefono quello che inserisci tu: conti, operazioni (importi, date, note),
+categorie, ordini ricorrenti e impostazioni. Questi dati:</p>
+<ul>
+  <li>sono salvati in un file cifrato (XChaCha20-Poly1305) la cui chiave è protetta dal Keystore di Android;</li>
+  <li>non vengono mai inviati allo sviluppatore né ad altri, salvo i backup che decidi tu (vedi sotto);</li>
+  <li>sono esclusi dal backup automatico di Android, quindi non finiscono nei backup cloud del telefono.</li>
+</ul>
+<p><strong>PIN e impronta.</strong> Del PIN l'app conserva solo un'impronta crittografica (Argon2id),
+non il PIN stesso. Lo sblocco con l'impronta digitale è gestito interamente da Android: Nummi riceve
+soltanto l'esito (riconosciuta o no) e non ha mai accesso ai dati biometrici.</p>
+
+<h3>Cosa Nummi non fa</h3>
+<ul>
+  <li>Non richiede di creare un account.</li>
+  <li>Non ha server: lo sviluppatore non raccoglie dati personali.</li>
+  <li>Non contiene pubblicità, strumenti di analisi, segnalazione automatica degli errori o tracciamento.</li>
+  <li>Non vende né condivide dati con nessuno.</li>
+</ul>
+
+<h3>Backup su Google Drive (facoltativo)</h3>
+<p>Se scegli di collegare Google Drive:</p>
+<ul>
+  <li>accedi con il tuo account Google tramite il servizio di accesso di Google. Nummi chiede solo
+    il permesso <code>drive.file</code>, che le consente di vedere e modificare esclusivamente i file
+    creati da Nummi stessa, non il resto del tuo Drive;</li>
+  <li>i backup vengono salvati in una cartella "Nummi" del tuo Drive. Prima di lasciare il telefono
+    sono cifrati con una password di backup scelta da te, quindi né Google né lo sviluppatore possono
+    leggerne il contenuto. Google vede solo il nome del file (che contiene data e ora) e la sua dimensione;</li>
+  <li>sul telefono restano l'indirizzo email dell'account collegato (per chiedere l'accesso a Drive) e,
+    se attivi i backup automatici, una chiave derivata dalla password di backup, conservata nell'archivio
+    protetto di Android. La password vera e propria non viene salvata;</li>
+  <li>i dati trasmessi viaggiano su connessione cifrata (HTTPS) direttamente tra il telefono e Google,
+    senza passare da server dello sviluppatore;</li>
+  <li>l'uso di Google Drive e dell'accesso con Google è regolato dalle
+    <a href="https://policies.google.com/privacy">norme sulla privacy di Google</a>.</li>
+</ul>
+<p>"Scollega" nella schermata Backup revoca l'accesso di Nummi al tuo Drive e cancella dal telefono
+account, chiave e impostazioni di backup. I file di backup già presenti su Drive restano tuoi: puoi
+eliminarli da Google Drive quando vuoi.</p>
+
+<h3>Esportazioni e file di backup</h3>
+<p>Puoi esportare un backup cifrato (<code>.nummi</code>) o un file CSV e salvarlo o condividerlo
+con l'app che scegli. Avviene solo su tua richiesta, e dove va il file lo decidi tu. Il CSV
+<strong>non è cifrato</strong>: l'app te lo ricorda prima di crearlo.</p>
+
+<h3>Permessi di Android</h3>
+<ul>
+  <li><strong>Internet</strong>: usato solo per l'accesso a Google e per il backup su Drive. Finché
+    non colleghi Drive, Nummi non si connette a Internet.</li>
+  <li><strong>Biometria / impronta digitale</strong>: per sbloccare l'app con l'impronta, se lo attivi.</li>
+</ul>
+
+<h3>Conservazione e cancellazione</h3>
+<p>I dati restano sul telefono finché non li elimini dall'app o non disinstalli Nummi: la
+disinstallazione li cancella tutti. Su Drive Nummi tiene gli ultimi 10 backup e cancella quelli
+più vecchi; tutti i file su Drive possono essere eliminati da te in qualsiasi momento. Dato che lo
+sviluppatore non conserva nessun tuo dato, non c'è nulla da chiedergli di cancellare.</p>
+<p><strong>Attenzione:</strong> per come è fatta la cifratura, se perdi il telefono senza un backup,
+o dimentichi la password di backup, nessuno, nemmeno lo sviluppatore, può recuperare i tuoi dati.</p>
+
+<h3>Minori</h3>
+<p>Nummi non è pensata per i bambini. In ogni caso l'app non raccoglie dati personali di nessuno,
+minori compresi.</p>
+
+<h3>Modifiche a questa informativa</h3>
+<p>Se l'informativa cambia, la nuova versione sarà pubblicata a questo indirizzo con la data di
+aggiornamento. Se una nuova versione dell'app trattasse i dati in modo diverso, lo spiegheremo
+qui prima che quella versione sia disponibile.</p>
+</section>
+
+<hr>
+
+<!-- ============================== ENGLISH ============================== -->
+<section id="en" lang="en">
+<h2>Privacy policy</h2>
+<p class="updated">Last updated: 6 December 2026</p>
+
+<div class="summary">
+  <p><strong>In short:</strong> Nummi keeps your data only on your phone, encrypted. The developer has
+  no servers and does not receive, see or store any of your data. There are no ads, usage analytics
+  or tracking. If you turn it on, backups go to <em>your own</em> Google Drive, encrypted with a
+  password only you know.</p>
+</div>
+
+<h3>Who is responsible</h3>
+<p>Nummi is developed by Lorenzo D'Auria, an independent developer. For any question about this
+policy, write to <a href="mailto:lorenzodauria97@gmail.com">lorenzodauria97@gmail.com</a>.</p>
+
+<h3>What data the app uses</h3>
+<p>Nummi stores on your phone what you enter: accounts, transactions (amounts, dates, notes),
+categories, recurring orders and settings. This data:</p>
+<ul>
+  <li>is saved in an encrypted file (XChaCha20-Poly1305) whose key is protected by the Android Keystore;</li>
+  <li>is never sent to the developer or anyone else, except for the backups you choose to make (see below);</li>
+  <li>is excluded from Android's automatic backup, so it does not end up in the phone's cloud backups.</li>
+</ul>
+<p><strong>PIN and fingerprint.</strong> The app stores only a cryptographic hash of your PIN
+(Argon2id), never the PIN itself. Fingerprint unlock is handled entirely by Android: Nummi only
+receives the result (recognised or not) and never has access to biometric data.</p>
+
+<h3>What Nummi does not do</h3>
+<ul>
+  <li>It does not ask you to create an account.</li>
+  <li>It has no servers: the developer collects no personal data.</li>
+  <li>It contains no ads, analytics, automatic crash reporting or tracking.</li>
+  <li>It does not sell or share data with anyone.</li>
+</ul>
+
+<h3>Google Drive backup (optional)</h3>
+<p>If you choose to connect Google Drive:</p>
+<ul>
+  <li>you sign in with your Google account through Google's sign-in service. Nummi asks only for the
+    <code>drive.file</code> permission, which lets it see and change only the files Nummi itself
+    created, not the rest of your Drive;</li>
+  <li>backups are saved in a "Nummi" folder in your Drive. Before they leave the phone they are
+    encrypted with a backup password you choose, so neither Google nor the developer can read their
+    content. Google only sees the file name (which contains the date and time) and its size;</li>
+  <li>the phone keeps the email address of the connected account (to request Drive access) and, if
+    you turn on automatic backups, a key derived from the backup password, stored in Android's
+    protected storage. The password itself is not saved;</li>
+  <li>data travels over an encrypted connection (HTTPS) directly between your phone and Google,
+    never through the developer's servers;</li>
+  <li>your use of Google Drive and Google sign-in is governed by
+    <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</li>
+</ul>
+<p>"Disconnect" on the Backup screen revokes Nummi's access to your Drive and removes the account,
+key and backup settings from the phone. Backup files already on Drive remain yours: you can delete
+them from Google Drive at any time.</p>
+
+<h3>Exports and backup files</h3>
+<p>You can export an encrypted backup (<code>.nummi</code>) or a CSV file and save it or share it
+with the app you choose. This happens only when you ask, and you decide where the file goes. The
+CSV file is <strong>not encrypted</strong>: the app reminds you before creating it.</p>
+
+<h3>Android permissions</h3>
+<ul>
+  <li><strong>Internet</strong>: used only for Google sign-in and Drive backups. Until you connect
+    Drive, Nummi does not connect to the Internet.</li>
+  <li><strong>Biometrics / fingerprint</strong>: to unlock the app with your fingerprint, if you turn it on.</li>
+</ul>
+
+<h3>Retention and deletion</h3>
+<p>Data stays on the phone until you delete it in the app or uninstall Nummi: uninstalling deletes
+all of it. On Drive, Nummi keeps the newest 10 backups and deletes older ones; you can delete any
+file on Drive at any time. Since the developer stores none of your data, there is nothing to ask
+the developer to delete.</p>
+<p><strong>Please note:</strong> because of how the encryption works, if you lose your phone without
+a backup, or forget your backup password, nobody, including the developer, can recover your data.</p>
+
+<h3>Children</h3>
+<p>Nummi is not designed for children. In any case the app collects no personal data from anyone,
+children included.</p>
+
+<h3>Changes to this policy</h3>
+<p>If this policy changes, the new version will be published at this address with its update date.
+If a new version of the app were to handle data differently, we would explain it here before that
+version becomes available.</p>
+</section>
+</main>
+</body>
+</html>
