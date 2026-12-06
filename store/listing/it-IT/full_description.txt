@@ -1,0 +1,43 @@
+Sai dove vanno i tuoi soldi, e lo sai solo tu.
+
+Nummi è un'app per le finanze personali che non ti chiede di registrarti, non mostra pubblicità e non manda i tuoi dati a nessun server. Annoti quello che spendi e guadagni, e Nummi ti mostra dove sono andati i soldi: per giorno, per categoria, per mese e per anno. Tutto è salvato in un unico file cifrato sul telefono, protetto da un PIN o dalla tua impronta.
+
+INSERIMENTO VELOCE
+• Aggiungi una spesa in pochi tocchi, con la calcolatrice integrata (12,50+8)
+• Categorie e sottocategorie colorate, etichette e note
+• Salva le operazioni frequenti come template
+
+CONTI E TRASFERIMENTI
+• Conto corrente, carta di credito, risparmi, contanti…
+• Sposta soldi tra i conti e scegli quali contano nei totali
+• Vedi il saldo attuale e quanto è ancora previsto entro fine mese
+
+RICORRENTI E PROGRAMMATE
+• Affitto, stipendio, abbonamenti: li imposti una volta e vengono registrati alla scadenza
+• Ogni giorno, settimana, mese, anno e altro, con data di fine facoltativa
+• L'elenco delle operazioni previste nei prossimi mesi
+
+RIEPILOGHI E REPORT
+• Mese e anno per categoria e per etichetta
+• Dettaglio di ogni categoria: media mensile, andamento degli ultimi 12 mesi, sottocategorie
+• Report annuale con entrate, uscite e risparmio accumulato mese per mese
+
+I TUOI DATI, COME VUOI TU
+• Backup cifrati su file o sul tuo Google Drive, anche automatici
+• Ripristino su un nuovo telefono con la tua password di backup
+• Importazione ed esportazione CSV per i fogli di calcolo
+
+PRIVACY E SICUREZZA
+• Niente account, pubblicità, statistiche d'uso o tracciamento
+• Dati cifrati sul telefono (XChaCha20-Poly1305), chiave protetta dal Keystore di Android
+• PIN a 6 cifre o impronta, richiesti di nuovo appena esci dall'app
+• Backup cifrati con una password a parte: su Google Drive Nummi vede solo i file che ha creato, e Google vede solo file cifrati
+• Niente screenshot dell'app, contenuto nascosto tra le app recenti
+• Nulla va online finché non attivi il backup su Google Drive
+
+COMODA
+• Tema chiaro e scuro
+• Italiano e inglese, importi nel formato della tua lingua
+• Provala prima con dati di esempio, poi inizia sul serio
+
+Nummi è open source: https://github.com/lodauria/nummi

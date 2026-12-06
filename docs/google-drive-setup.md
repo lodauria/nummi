@@ -4,11 +4,16 @@ Nummi signs in with Google and calls the Drive API, so Google must know the app.
 
 1. Open https://console.cloud.google.com/, create a project (e.g. "Nummi").
 2. APIs & Services › Library › **Google Drive API** › Enable.
-3. APIs & Services › OAuth consent screen (Google Auth Platform): app name "Nummi", user type
-   External, your email as support and developer contact. Data access › Add scope
-   `https://www.googleapis.com/auth/drive.file`. Audience › **Publish app** (to production):
-   `drive.file` is not a sensitive scope, so no verification is needed, and authorizations in
-   "testing" mode expire after 7 days.
+3. Google Auth Platform (APIs & Services › OAuth consent screen), user type External:
+   * Data access › Add or remove scopes: only `https://www.googleapis.com/auth/drive.file`.
+     It is a non-sensitive scope, so the app needs no verification.
+   * Branding: app name "Nummi", your email as user support and developer contact, home page
+     `https://github.com/lodauria/nummi`, privacy policy
+     `https://lodauria.github.io/nummi/privacy-policy.html`, authorized domains `github.com` and
+     `lodauria.github.io`. No logo: a logo requires brand verification, which needs a domain of
+     your own. "Publish app" stays disabled until home page and privacy policy are filled in.
+   * Audience › **Publish app** (to production). In "testing" only the listed test users can
+     connect, and their authorizations expire after 7 days.
 4. Clients › Create client › **Android**: package name `it.nummi.app`, SHA-1 of the signing key.
    Each key that signs an installed copy needs its own Android client:
    * App signing key `nummi-signing.jks` (release APKs and copies installed from Google Play,

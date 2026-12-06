@@ -1,0 +1,43 @@
+Know where your money goes, and keep it to yourself.
+
+Nummi is a personal finance app that does not ask you to sign up, does not show ads and does not send your data to any server. You write down what you spend and earn, and Nummi shows you where it went: by day, by category, by month and by year. Everything is stored in a single encrypted file on your phone, behind a PIN or your fingerprint.
+
+FAST ENTRY
+• Add an expense in a few taps, with a built-in calculator (12.50+8)
+• Categories and subcategories with colours, tags and notes
+• Save frequent operations as templates
+
+ACCOUNTS AND TRANSFERS
+• Current account, credit card, savings, cash…
+• Move money between accounts and choose which ones count in your totals
+• See the current balance and what is still planned by the end of the month
+
+RECURRING AND PLANNED
+• Rent, salary, subscriptions: set them once and they are booked when due
+• Daily, weekly, monthly, yearly and more, with an optional end date
+• A list of the operations planned in the coming months
+
+SUMMARIES AND REPORTS
+• Month and year overview by category and by tag
+• Details for each category: monthly average, trend over the last 12 months, subcategories
+• Yearly report with income, expenses and the savings built up month by month
+
+YOUR DATA, YOUR WAY
+• Encrypted backups to a file or to your own Google Drive, automatic if you want
+• Restore a backup on a new phone with your backup password
+• CSV import and export for spreadsheets
+
+PRIVACY AND SECURITY
+• No account, no ads, no analytics, no tracking
+• Data encrypted on the phone (XChaCha20-Poly1305), key protected by the Android Keystore
+• 6-digit PIN or fingerprint, asked again as soon as you leave the app
+• Backups encrypted with a separate password: on Google Drive, Nummi can only see the files it created, and Google only sees encrypted files
+• No screenshots of the app, content hidden in the recent apps screen
+• Nothing goes online unless you turn on the Google Drive backup
+
+COMFORTABLE
+• Light and dark theme
+• English and Italian, amounts formatted for your language
+• Try it with sample data first, then start for real
+
+Nummi is open source: https://github.com/lodauria/nummi

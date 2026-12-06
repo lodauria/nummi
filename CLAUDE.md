@@ -8,6 +8,8 @@ encrypted.
 * Code: `lib/` (`model.dart`, `state.dart`, `vault.dart` for encryption, `screens/`); tests in `test/`.
 * Google Drive backup: `drive.dart` (REST), `google_auth.dart` (sign-in), `auto_backup.dart`
   (rules), `drive_backup.dart` (service); Google Cloud setup in `docs/google-drive-setup.md`.
+* Google Play: listing texts, graphics and Play Console declarations in `store/` (see its README);
+  privacy policy in `docs/privacy-policy.html`, served by GitHub Pages.
 
 ## Agent guidelines
 
