@@ -77,12 +77,11 @@ class _HomeShellState extends State<HomeShell> {
       appBar: AppBar(
         title: title,
         actions: [
-          if (tab == 0)
-            IconButton(
-              tooltip: l.filter,
-              icon: Badge(isLabelVisible: s.homeFilter.active, child: const Icon(Icons.filter_alt_outlined)),
-              onPressed: () => push(() => FilterScreen(state: s, filter: s.homeFilter, title: l.filterOperations)),
-            ),
+          IconButton(
+            tooltip: l.filter,
+            icon: Badge(isLabelVisible: s.homeFilter.active, child: const Icon(Icons.filter_alt_outlined)),
+            onPressed: () => push(() => FilterScreen(state: s, filter: s.homeFilter, title: l.filterOperations)),
+          ),
           if (s.demo || s.pinOn)
             IconButton(tooltip: s.demo ? l.exitDemo : l.lockNow, icon: Icon(s.demo ? Icons.logout : Icons.lock_outline), onPressed: s.lock),
         ],
@@ -117,6 +116,7 @@ class _HomeShellState extends State<HomeShell> {
               ]),
             ),
           ),
+        FilterBanner(state: s),
         Expanded(child: body),
       ]),
       bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [

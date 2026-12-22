@@ -35,6 +35,13 @@ Platform: Android app built with Flutter.
   included, so they follow the Operazioni filter (`Data.listedOps`, `groupedOps`). The two legs of
   a transfer between included accounts cancel out; with only incomes or only expenses selected,
   one leg is listed and counts.
+* **Shared filter** (`AppState.homeFilter`, funnel icon in the header): one filter for
+  Operazioni, Riepilogo, Report and the detail page; "Filtro attivo" with "Pulisci" is shown
+  while it is on. Riepilogo, Report and the detail page compute everything, averages and
+  comparisons included, on the matching operations (`AppState.statData`, `Data.filteredBy`), so
+  with only expenses or only incomes selected there is nothing to net by category. Its dates
+  combine with the period shown, and averages skip the months outside them. Balances and the
+  period arrows ignore it. Cronologia has its own filter.
 * **Today is the limit**: lists, totals and reports (Operazioni, Riepilogo, Report,
   Cronologia, Senza categoria) only use operations dated up to today (`Data.bookedOps`,
   `statOps`); later ones appear only in Operazioni programmate and in "previsto". The arrows

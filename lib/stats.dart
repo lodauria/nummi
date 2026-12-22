@@ -1,7 +1,8 @@
 import 'model.dart';
 
 // Statistics shared by Riepilogo, the detail page and Report. They all follow Data.statOps:
-// nothing after today, transfers left out when the setting says so.
+// nothing after today, transfers left out when the setting says so, and only what matches the
+// filter on a view made by Data.filteredBy.
 
 /// The year view: the twelve month periods of [year], January to December, with the "first
 /// day of the month" setting. With first day 1 it is the calendar year.
@@ -110,13 +111,14 @@ extension DataStats on Data {
   }
 
   /// Average of [amounts] (one per month of [months]) over the months that end on or after the
-  /// first operation; 0 when there is none.
+  /// first operation and within the dates of [Data.statFilter]; 0 when there is none.
   int monthlyAverage(List<int> amounts, List<Period> months, {DateTime? now}) {
-    final first = firstOperationDate(now: now);
+    final first = firstStatDate(now: now);
     if (first == null) return 0;
+    final to = statFilter?.to;
     var sum = 0, n = 0;
     for (var i = 0; i < months.length; i++) {
-      if (months[i].end.isBefore(first)) continue;
+      if (months[i].end.isBefore(first) || (to != null && months[i].start.isAfter(to))) continue;
       sum += amounts[i];
       n++;
     }

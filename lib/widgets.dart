@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'format.dart';
 import 'l10n/l10n.dart';
 import 'model.dart';
+import 'state.dart';
 import 'theme.dart';
 
 /// Coloured circle with the category's initial.
@@ -210,6 +211,33 @@ List<Widget> groupedOps(BuildContext context, Data d, List<Operation> ops, {void
     out.add(const Divider(indent: 72));
   }
   return out;
+}
+
+/// "Filtro attivo" with a button that clears the shared filter; nothing when it is off.
+class FilterBanner extends StatelessWidget {
+  final AppState state;
+  const FilterBanner({super.key, required this.state});
+  @override
+  Widget build(BuildContext context) {
+    final f = state.homeFilter;
+    if (!f.active) return const SizedBox.shrink();
+    final color = accentOf(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(children: [
+        Icon(Icons.filter_alt, size: 18, color: color),
+        const SizedBox(width: 6),
+        Expanded(child: Text(context.l10n.filterActive, style: TextStyle(color: color))),
+        TextButton(
+          onPressed: () {
+            f.clear();
+            state.save();
+          },
+          child: Text(context.l10n.clear),
+        ),
+      ]),
+    );
+  }
 }
 
 /// Simple multi-series line chart (one value per x step).

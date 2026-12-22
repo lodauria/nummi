@@ -34,7 +34,7 @@ class _ReportTabState extends State<ReportTab> {
   _Focus? _focus;
 
   AppState get s => widget.state;
-  Data get d => s.data;
+  Data get d => s.statData;
   String get cur => d.settings.currency;
   Period get p => s.summaryByYear ? s.year : s.month;
 
@@ -297,7 +297,7 @@ class _ReportTabState extends State<ReportTab> {
     final cs = Theme.of(context).colorScheme;
     final byYear = s.summaryByYear;
     // in the first month the average is the month itself
-    if (!byYear && !p.hasPreviousFrom(d.firstOperationDate())) return null;
+    if (!byYear && !p.hasPreviousFrom(d.firstStatDate())) return null;
     final rows = d.expenseDeviations(p, year: byYear ? s.shownYear : null);
     if (rows.isEmpty) return null;
     final largest = rows.map((r) => r.$3.abs()).reduce(math.max);

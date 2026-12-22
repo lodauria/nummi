@@ -25,7 +25,7 @@ class StatsDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final s = state;
-    final d = s.data;
+    final d = s.statData;
     final cs = Theme.of(context).colorScheme;
     final cur = d.settings.currency;
     final fd = d.settings.firstDayOfMonth;
@@ -141,40 +141,43 @@ class StatsDetailScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 32), children: [
-        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header))),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(byYear ? l.trendByMonth : l.trendLast12, style: titleStyle),
-              const SizedBox(height: 10),
-              LineChart(
-                series: [
-                  for (final t in lines) (subject.isTag ? amountColor(t) : Color(d.categoryColor(subject.category)), amounts[t]!),
-                ],
-                xLabels: labels,
-                slots: 12,
-                highlight: byYear ? null : months.length - 1,
-                // the average, or zero when a netted category has months on the other side
-                reference: !byYear && average != null && average > 0
-                    ? average
-                    : (lines.any((t) => amounts[t]!.any((v) => v < 0)) ? 0 : null),
-                currency: cur,
-              ),
+      body: Column(children: [
+        FilterBanner(state: s),
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 32), children: [
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header))),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(byYear ? l.trendByMonth : l.trendLast12, style: titleStyle),
+                const SizedBox(height: 10),
+                LineChart(
+                  series: [
+                    for (final t in lines) (subject.isTag ? amountColor(t) : Color(d.categoryColor(subject.category)), amounts[t]!),
+                  ],
+                  xLabels: labels,
+                  slots: 12,
+                  highlight: byYear ? null : months.length - 1,
+                  // the average, or zero when a netted category has months on the other side
+                  reference: !byYear && average != null && average > 0
+                      ? average
+                      : (lines.any((t) => amounts[t]!.any((v) => v < 0)) ? 0 : null),
+                  currency: cur,
+                ),
+              ]),
+            ),
+          ),
+          for (final b in breakdowns) ...[const SizedBox(height: 12), b],
+          const SizedBox(height: 12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), child: Text('${l.tabOperations} (${ops.length})', style: titleStyle)),
+              if (ops.isEmpty) const EmptyState() else ...groupedOps(context, d, ops, onTap: (o) => openOperation(context, s, o)),
             ]),
           ),
-        ),
-        for (final b in breakdowns) ...[const SizedBox(height: 12), b],
-        const SizedBox(height: 12),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 4), child: Text('${l.tabOperations} (${ops.length})', style: titleStyle)),
-            if (ops.isEmpty) const EmptyState() else ...groupedOps(context, d, ops, onTap: (o) => openOperation(context, s, o)),
-          ]),
-        ),
+        ])),
       ]),
     );
   }

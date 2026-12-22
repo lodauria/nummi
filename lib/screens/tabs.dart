@@ -30,19 +30,6 @@ class OperationsTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
       children: [
-        if (f.active)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(children: [
-              Icon(Icons.filter_alt, size: 18, color: accentOf(context)),
-              const SizedBox(width: 6),
-              Expanded(child: Text(context.l10n.filterActive, style: TextStyle(color: accentOf(context)))),
-              TextButton(onPressed: () {
-                f.clear();
-                state.save();
-              }, child: Text(context.l10n.clear)),
-            ]),
-          ),
         ...groupedOps(context, d, ops, onTap: (o) => openOperation(context, state, o)),
       ],
     );
@@ -58,7 +45,7 @@ class OverviewTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final s = state;
-    final d = s.data;
+    final d = s.statData;
     final p = s.summaryByYear ? s.year : s.month;
     final cur = d.settings.currency;
     final cs = Theme.of(context).colorScheme;

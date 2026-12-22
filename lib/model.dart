@@ -440,7 +440,7 @@ class Settings {
       );
 }
 
-/// Filter used by history, export and the Operazioni tab ("Cronologia – filtro").
+/// Filter used by history, export and, shared, by the three tabs ("Cronologia – filtro").
 class OpFilter {
   bool expenses = true;
   bool incomes = true;
@@ -471,7 +471,26 @@ class Data {
   List<RecurringOrder> recurring = [];
   Settings settings = Settings();
 
+  /// Limits the statistics ([statOps]); only set on the views made by [filteredBy].
+  OpFilter? statFilter;
+
   Data();
+
+  /// A read-only view of this data whose statistics only count the operations matching [f].
+  /// It shares every list with the original: never edit or save it.
+  Data filteredBy(OpFilter f) {
+    if (!f.active) return this;
+    return Data()
+      ..nextId = nextId
+      ..accounts = accounts
+      ..categories = categories
+      ..operations = operations
+      ..transfers = transfers
+      ..templates = templates
+      ..recurring = recurring
+      ..settings = settings
+      ..statFilter = f;
+  }
 
   int newId() => nextId++;
 
@@ -619,9 +638,20 @@ class Data {
     return first;
   }
 
-  /// Operations counted in statistics: booked ones, transfers excluded when the setting says so.
-  Iterable<Operation> statOps({DateTime? now}) =>
-      bookedOps(now: now).where((o) => !(settings.excludeTransfersFromStats && isTransferOp(o)));
+  /// Operations counted in statistics: booked ones matching [statFilter], transfers excluded
+  /// when the setting says so.
+  Iterable<Operation> statOps({DateTime? now}) {
+    final f = statFilter;
+    return bookedOps(now: now).where((o) => !(settings.excludeTransfersFromStats && isTransferOp(o)) && (f == null || matchesFilter(f, o)));
+  }
+
+  /// Where statistics start: the first booked operation of all, or the start date of
+  /// [statFilter] when later.
+  DateTime? firstStatDate({DateTime? now}) {
+    final first = firstOperationDate(now: now);
+    final from = statFilter?.from;
+    return first != null && from != null && from.isAfter(first) ? from : first;
+  }
 
   /// Balance of one account on a day (opening amount + every operation up to that day).
   int accountBalance(int accountId, {DateTime? at}) {
@@ -700,26 +730,24 @@ class Data {
     return s.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
+  bool matchesFilter(OpFilter f, Operation o) {
+    if (o.type == OpType.expense && !f.expenses) return false;
+    if (o.type == OpType.income && !f.incomes) return false;
+    if (f.category != null && o.category != f.category && rootCategory(o.category) != f.category) return false;
+    if (f.account != null && o.account != f.account) return false;
+    if (f.from != null && o.date.isBefore(f.from!)) return false;
+    if (f.to != null && o.date.isAfter(f.to!)) return false;
+    if (f.minCents != null && o.amountCents < f.minCents!) return false;
+    if (f.maxCents != null && o.amountCents > f.maxCents!) return false;
+    if (f.tag.isNotEmpty && !o.tags.any((t) => t.toLowerCase() == f.tag.toLowerCase())) return false;
+    final q = f.text.toLowerCase();
+    return q.isEmpty || o.title.toLowerCase().contains(q) || o.note.toLowerCase().contains(q) || categoryName(o.category).toLowerCase().contains(q);
+  }
+
   /// Operations matching [f]. With [until], later ones are left out (lists on screen stop at
   /// today); without it every operation is considered (CSV export).
   List<Operation> filtered(OpFilter f, {SortBy sort = SortBy.dateDesc, DateTime? until}) {
-    final q = f.text.toLowerCase();
-    final list = visibleOps().where((o) {
-      if (until != null && o.date.isAfter(until)) return false;
-      if (o.type == OpType.expense && !f.expenses) return false;
-      if (o.type == OpType.income && !f.incomes) return false;
-      if (f.category != null && o.category != f.category && rootCategory(o.category) != f.category) return false;
-      if (f.account != null && o.account != f.account) return false;
-      if (f.from != null && o.date.isBefore(f.from!)) return false;
-      if (f.to != null && o.date.isAfter(f.to!)) return false;
-      if (f.minCents != null && o.amountCents < f.minCents!) return false;
-      if (f.maxCents != null && o.amountCents > f.maxCents!) return false;
-      if (f.tag.isNotEmpty && !o.tags.any((t) => t.toLowerCase() == f.tag.toLowerCase())) return false;
-      if (q.isNotEmpty && !o.title.toLowerCase().contains(q) && !o.note.toLowerCase().contains(q) && !categoryName(o.category).toLowerCase().contains(q)) {
-        return false;
-      }
-      return true;
-    }).toList();
+    final list = visibleOps().where((o) => !(until != null && o.date.isAfter(until)) && matchesFilter(f, o)).toList();
     int byTitle(Operation a, Operation b) => a.title.toLowerCase().compareTo(b.title.toLowerCase());
     int byCat(Operation a, Operation b) => categoryName(a.category).toLowerCase().compareTo(categoryName(b.category).toLowerCase());
     list.sort(switch (sort) {

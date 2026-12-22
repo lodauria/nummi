@@ -66,7 +66,12 @@ class AppState extends ChangeNotifier {
 
   /// The month shown by every tab; Riepilogo and Report can show the year around it instead.
   DateTime cursor = today();
+
+  /// The filter shared by the three tabs and the detail page.
   final OpFilter homeFilter = OpFilter();
+
+  /// What Riepilogo, Report and the detail page show: [data] seen through [homeFilter].
+  Data get statData => data.filteredBy(homeFilter);
 
   Period get month => monthPeriod(cursor, data.settings.firstDayOfMonth);
 
