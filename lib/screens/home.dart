@@ -5,12 +5,12 @@ import '../format.dart';
 import '../l10n/l10n.dart';
 import '../model.dart';
 import '../state.dart';
-import '../stats.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'data_screens.dart';
 import 'forms.dart';
 import 'manage.dart';
+import 'report.dart';
 import 'tabs.dart';
 
 class HomeShell extends StatefulWidget {
@@ -22,8 +22,6 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int tab = 0;
-  /// Year shown by Report; null = the year of the current month.
-  int? reportYear;
   bool expanded = false;
 
   List<(IconData, IconData, String)> _tabs(AppLocalizations l) => [
@@ -46,18 +44,8 @@ class _HomeShellState extends State<HomeShell> {
     // The header is the net of what the Operazioni list shows, so it follows the filter.
     final net = d.listedOps(s.homeFilter, month).fold<int>(0, (a, o) => a + o.signed);
 
-    final fd = d.settings.firstDayOfMonth;
-    final ry = reportYear ?? monthPeriod(today(), fd).start.year;
-    final ryPeriod = statYear(ry, fd);
     final PeriodBar title;
-    if (tab == 2) {
-      title = PeriodBar(
-        title: '$ry',
-        color: Colors.white,
-        onPrev: ryPeriod.hasPreviousFrom(d.firstOperationDate()) ? () => setState(() => reportYear = ry - 1) : null,
-        onNext: ryPeriod.hasNextUpTo(today()) ? () => setState(() => reportYear = ry + 1) : null,
-      );
-    } else if (tab == 1 && s.summaryByYear) {
+    if (tab != 0 && s.summaryByYear) {
       title = PeriodBar(
         title: '${s.shownYear}',
         color: Colors.white,
@@ -81,18 +69,7 @@ class _HomeShellState extends State<HomeShell> {
     final body = switch (tab) {
       0 => OperationsTab(state: s),
       1 => OverviewTab(state: s),
-      _ => ReportTab(
-          state: s,
-          year: ry,
-          onYear: () {
-            s.showInSummary(ryPeriod.end, byYear: true);
-            setState(() => tab = 1);
-          },
-          onMonth: (p) {
-            s.showInSummary(p.start, byYear: false);
-            setState(() => tab = 1);
-          },
-        ),
+      _ => ReportTab(state: s),
     };
 
     return Scaffold(

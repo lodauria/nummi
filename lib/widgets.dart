@@ -56,7 +56,7 @@ class SectionCard extends StatelessWidget {
             if (title != null) ...[
               Row(children: [
                 Expanded(child: Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
-                if (trailing != null) trailing!,
+                ?trailing,
               ]),
               const SizedBox(height: 10),
             ],
@@ -322,49 +322,6 @@ class _LinePainter extends CustomPainter {
     for (var i = 0; i < labels.length && i < n; i += step) {
       final tp = _tp(labels[i], 10.5);
       tp.paint(c, Offset((x(i) - tp.width / 2).clamp(0, s.width - tp.width), s.height - 14));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
-}
-
-/// Ring chart of shares.
-class DonutChart extends StatelessWidget {
-  final List<(Color, int)> parts;
-  final double size;
-  final double stroke;
-  const DonutChart({super.key, required this.parts, this.size = 150, this.stroke = 18});
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: CustomPaint(painter: _DonutPainter(parts, Theme.of(context).colorScheme.surfaceContainerHighest, stroke)),
-      );
-}
-
-class _DonutPainter extends CustomPainter {
-  final List<(Color, int)> parts;
-  final Color track;
-  final double stroke;
-  _DonutPainter(this.parts, this.track, this.stroke);
-  @override
-  void paint(Canvas c, Size s) {
-    final rect = Rect.fromCircle(center: s.center(Offset.zero), radius: s.width / 2 - stroke / 2);
-    final total = parts.fold<int>(0, (a, p) => a + p.$2);
-    c.drawArc(rect, 0, math.pi * 2, false, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..color = track);
-    if (total <= 0) return;
-    var start = -math.pi / 2;
-    for (final (col, v) in parts) {
-      final sweep = math.pi * 2 * v / total;
-      c.drawArc(rect, start + 0.015, math.max(sweep - 0.03, 0.001), false, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = col);
-      start += sweep;
     }
   }
 

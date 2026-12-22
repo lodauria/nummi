@@ -131,10 +131,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get monthsShort => 'Gen|Feb|Mar|Apr|Mag|Giu|Lug|Ago|Set|Ott|Nov|Dic';
 
   @override
-  String get monthsLong =>
-      'Gennaio|Febbraio|Marzo|Aprile|Maggio|Giugno|Luglio|Agosto|Settembre|Ottobre|Novembre|Dicembre';
-
-  @override
   String get monthsInDate =>
       'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre';
 
@@ -145,11 +141,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String longDate(String weekday, String day, String month, String year) {
     return '$weekday $day $month $year';
-  }
-
-  @override
-  String monthYear(String month, String year) {
-    return '$month $year';
   }
 
   @override
@@ -458,16 +449,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tags => 'Etichette';
 
   @override
-  String get yearGain => 'In guadagno';
-
-  @override
-  String get yearLoss => 'In perdita';
-
-  @override
-  String get savingsTrendCaption =>
-      'Entrate meno uscite dall\'inizio dell\'anno: sopra lo zero stai risparmiando.';
-
-  @override
   String get monthlyAverage => 'Media al mese';
 
   @override
@@ -490,6 +471,77 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trendByMonth => 'Mese per mese';
+
+  @override
+  String get reportBalance => 'Bilancio';
+
+  @override
+  String balanceSaved(String amount) {
+    return 'Risparmio $amount';
+  }
+
+  @override
+  String balanceSavedShare(String amount, String percent) {
+    return 'Risparmio $amount · $percent delle entrate';
+  }
+
+  @override
+  String balanceDeficit(String amount) {
+    return 'Disavanzo $amount';
+  }
+
+  @override
+  String balanceDeficitShare(String amount, String percent) {
+    return 'Disavanzo $amount · $percent oltre le entrate';
+  }
+
+  @override
+  String get cashFlow => 'Flusso di cassa';
+
+  @override
+  String get flowSavings => 'Risparmio';
+
+  @override
+  String get flowFromSavings => 'Dai risparmi';
+
+  @override
+  String get otherCategories => 'Altre categorie';
+
+  @override
+  String get allCategories => 'Tutte le categorie';
+
+  @override
+  String detailsOf(String name) {
+    return 'Dettaglio di $name';
+  }
+
+  @override
+  String get legendOpensSubcategories => 'apre le sottocategorie';
+
+  @override
+  String get legendOpensDetails => 'apre il dettaglio';
+
+  @override
+  String get expensesByCategory => 'Spese per categoria';
+
+  @override
+  String get yearByYear => 'Anno per anno';
+
+  @override
+  String get deviationFromAverage => 'Scostamento dalla media';
+
+  @override
+  String changeFromYear(String year) {
+    return 'Variazione sul $year';
+  }
+
+  @override
+  String get deviationMonthCaption =>
+      'Spese di ogni categoria rispetto alla media mensile degli ultimi 12 mesi.';
+
+  @override
+  String get deviationYearCaption =>
+      'Spese di ogni categoria rispetto all\'anno precedente.';
 
   @override
   String get filter => 'Filtro';
@@ -670,11 +722,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get filterActive => 'Filtro attivo';
-
-  @override
-  String yearTitle(String year) {
-    return 'Anno $year';
-  }
 
   @override
   String get month => 'Mese';

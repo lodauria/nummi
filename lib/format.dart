@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'l10n/l10n.dart';
 
 List<String> get monthsShort => splitList(appText.monthsShort);
-List<String> get monthsLong => splitList(appText.monthsLong);
 
 /// Decimal separator of the current language: "," in Italian, "." in English.
 String get decimalSeparator => NumberFormat.decimalPattern(appText.localeName).symbols.DECIMAL_SEP;
@@ -102,6 +101,3 @@ String longDate(DateTime d) => appText.longDate(
       splitList(appText.monthsInDate)[d.month - 1],
       '${d.year}',
     );
-
-/// "Novembre 2026" / "November 2026".
-String monthYear(DateTime d) => appText.monthYear(monthsLong[d.month - 1], '${d.year}');

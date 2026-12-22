@@ -308,12 +308,6 @@ abstract class AppLocalizations {
   /// **'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec'**
   String get monthsShort;
 
-  /// 12 month names separated by |, as used alone (e.g. "November 2026").
-  ///
-  /// In en, this message translates to:
-  /// **'January|February|March|April|May|June|July|August|September|October|November|December'**
-  String get monthsLong;
-
   /// 12 month names separated by |, as used inside a full date (see longDate).
   ///
   /// In en, this message translates to:
@@ -331,12 +325,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{weekday}, {month} {day}, {year}'**
   String longDate(String weekday, String day, String month, String year);
-
-  /// No description provided for @monthYear.
-  ///
-  /// In en, this message translates to:
-  /// **'{month} {year}'**
-  String monthYear(String month, String year);
 
   /// No description provided for @frequencyDaily.
   ///
@@ -872,24 +860,6 @@ abstract class AppLocalizations {
   /// **'Tags'**
   String get tags;
 
-  /// No description provided for @yearGain.
-  ///
-  /// In en, this message translates to:
-  /// **'In profit'**
-  String get yearGain;
-
-  /// No description provided for @yearLoss.
-  ///
-  /// In en, this message translates to:
-  /// **'At a loss'**
-  String get yearLoss;
-
-  /// No description provided for @savingsTrendCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Income minus expenses since the start of the year: above zero you are saving.'**
-  String get savingsTrendCaption;
-
   /// No description provided for @monthlyAverage.
   ///
   /// In en, this message translates to:
@@ -937,6 +907,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Month by month'**
   String get trendByMonth;
+
+  /// No description provided for @reportBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get reportBalance;
+
+  /// No description provided for @balanceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {amount}'**
+  String balanceSaved(String amount);
+
+  /// No description provided for @balanceSavedShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {amount} · {percent} of income'**
+  String balanceSavedShare(String amount, String percent);
+
+  /// No description provided for @balanceDeficit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit {amount}'**
+  String balanceDeficit(String amount);
+
+  /// No description provided for @balanceDeficitShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit {amount} · {percent} over income'**
+  String balanceDeficitShare(String amount, String percent);
+
+  /// No description provided for @cashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get cashFlow;
+
+  /// No description provided for @flowSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get flowSavings;
+
+  /// No description provided for @flowFromSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'From savings'**
+  String get flowFromSavings;
+
+  /// No description provided for @otherCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Other categories'**
+  String get otherCategories;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// No description provided for @detailsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} details'**
+  String detailsOf(String name);
+
+  /// No description provided for @legendOpensSubcategories.
+  ///
+  /// In en, this message translates to:
+  /// **'opens subcategories'**
+  String get legendOpensSubcategories;
+
+  /// No description provided for @legendOpensDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'opens details'**
+  String get legendOpensDetails;
+
+  /// No description provided for @expensesByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses by category'**
+  String get expensesByCategory;
+
+  /// No description provided for @yearByYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year by year'**
+  String get yearByYear;
+
+  /// No description provided for @deviationFromAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Deviation from average'**
+  String get deviationFromAverage;
+
+  /// No description provided for @changeFromYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Change from {year}'**
+  String changeFromYear(String year);
+
+  /// No description provided for @deviationMonthCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Each category\'s expenses against its monthly average over the last 12 months.'**
+  String get deviationMonthCaption;
+
+  /// No description provided for @deviationYearCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Each category\'s expenses against the year before.'**
+  String get deviationYearCaption;
 
   /// No description provided for @filter.
   ///
@@ -1261,12 +1345,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filter active'**
   String get filterActive;
-
-  /// No description provided for @yearTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Year {year}'**
-  String yearTitle(String year);
 
   /// No description provided for @month.
   ///

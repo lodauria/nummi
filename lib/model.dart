@@ -661,7 +661,11 @@ class Data {
     }
     for (final o in statOps(now: now)) {
       if (p.contains(o.date)) {
-        if (o.type == OpType.income) inc += o.amountCents; else exp += o.amountCents;
+        if (o.type == OpType.income) {
+          inc += o.amountCents;
+        } else {
+          exp += o.amountCents;
+        }
       }
     }
     return (inc, exp);

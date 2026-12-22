@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nummi/format.dart';
 import 'package:nummi/l10n/l10n.dart';
 import 'package:nummi/model.dart';
+import 'package:nummi/report_charts.dart';
+import 'package:nummi/screens/home.dart';
+import 'package:nummi/screens/report.dart';
 import 'package:nummi/screens/stats_detail.dart';
 import 'package:nummi/screens/tabs.dart';
 import 'package:nummi/state.dart';
@@ -211,31 +214,279 @@ void main() {
     expect(find.byType(StatsDetailScreen), findsOneWidget);
   });
 
-  testWidgets('Report: a losing year, month cards open Riepilogo', (tester) async {
-    final s = AppState()..data = Data.withDefaults();
-    final d = s.data;
-    d.settings.firstDayOfMonth = 1;
+  void narrowView(WidgetTester tester) {
+    tester.view.physicalSize = const Size(360, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+  }
+
+  group('flow chart', () {
+    FlowItem item(String name, int value, {FlowTap tap = FlowTap.none, List<int> parts = const [], VoidCallback? onTap}) =>
+        FlowItem(name: name, amount: '$value €', value: value, color: Colors.teal, parts: parts, tap: tap, onTap: onTap);
+    Widget chart(List<FlowItem> left, List<FlowItem> right) =>
+        app(Scaffold(body: SingleChildScrollView(child: SizedBox(width: 304, child: FlowChart(left: left, right: right)))));
+
+    testWidgets('names, amounts, icons and taps', (tester) async {
+      narrowView(tester);
+      final taps = <String>[];
+      await tester.pumpWidget(chart([
+        item('Stipendio', 90),
+        item('Rimborsi', 10),
+      ], [
+        item('Casa', 61, tap: FlowTap.drill, parts: [3, 2, 1], onTap: () => taps.add('Casa')),
+        item('Regali', 22, tap: FlowTap.detail, onTap: () => taps.add('Regali')),
+        item('Cibo', 14),
+        item('Risparmio', 3, onTap: () => taps.add('Risparmio')),
+      ]));
+      expect(tester.takeException(), isNull);
+      for (final name in ['Stipendio', 'Rimborsi', 'Casa', 'Regali', 'Cibo', 'Risparmio', '90 €', '10 €', '61 €', '22 €', '14 €', '3 €']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.byIcon(Icons.north_east), findsOneWidget);
+      for (final name in ['Casa', 'Regali', 'Risparmio']) {
+        await tester.tap(find.text(name), warnIfMissed: false);
+      }
+      expect(taps, ['Casa', 'Regali']);
+    });
+
+    testWidgets('one item per side, or many with long names and large text', (tester) async {
+      narrowView(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(chart([item('Uno', 5)], [item('Due', 5)]));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(chart(
+        [item('Una categoria con un nome molto lungo', 123456789, tap: FlowTap.drill)],
+        [for (var i = 0; i < 9; i++) item('Una categoria con un nome molto lungo $i', 1, tap: FlowTap.drill), item('Resto', 123456780)],
+      ));
+      expect(tester.takeException(), isNull);
+      // slots never overlap
+      final tops = [for (var i = 0; i < 9; i++) tester.getRect(find.text('Una categoria con un nome molto lungo $i'))];
+      for (var i = 1; i < tops.length; i++) {
+        expect(tops[i].top, greaterThan(tops[i - 1].bottom));
+      }
+    });
+  });
+
+  testWidgets('stacked columns: taps, except on empty columns', (tester) async {
+    narrowView(tester);
+    final taps = <int>[];
+    await tester.pumpWidget(app(Scaffold(
+      body: StackedColumns(
+        values: [for (var i = 0; i < 12; i++) i < 2 ? [0, 0, 0] : [i * 10, 5, 0]],
+        colors: const [Colors.red, Colors.blue, Colors.grey],
+        labels: [for (var i = 0; i < 12; i++) '$i'],
+        selected: 11,
+        dimmedExcept: 1,
+        onTap: taps.add,
+      ),
+    )));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('4'));
+    await tester.tap(find.text('1'));
+    expect(taps, [4]);
+  });
+
+  group('Report', () {
     final y = today().year - 1;
-    final acc = d.accounts[0].id;
-    final cat = d.children(null).first.id;
-    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 5000, category: cat, date: DateTime(y, 3, 5), account: acc));
-    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 1000, date: DateTime(y, 3, 6), account: acc));
-    Period? opened;
-    var yearTapped = false;
+    late AppState s;
+    late List<Category> mains;
 
-    await tester.pumpWidget(app(Scaffold(body: ReportTab(state: s, year: y, onYear: () => yearTapped = true, onMonth: (p) => opened = p))));
-    expect(find.text('In perdita'), findsOneWidget);
-    expect(find.text('-40,00 €'), findsWidgets); // the year card (and the March card once built)
+    setUp(() {
+      s = stateWithDefaults();
+      mains = s.data.children(null);
+    });
+    void add(OpType t, int cents, int? cat, DateTime date) =>
+        s.data.operations.add(Operation(id: s.data.newId(), type: t, amountCents: cents, category: cat, date: date, account: s.data.accounts[0].id));
+    Widget report({ThemeData? theme}) => Theme(
+          data: theme ?? buildTheme(Brightness.light),
+          child: Scaffold(body: ListenableBuilder(listenable: s, builder: (_, _) => ReportTab(state: s))),
+        );
+    Finder inFlow(String text) => find.descendant(of: find.byType(FlowChart), matching: find.text(text));
+    List<Category> subsOf(Category c) => s.data.children(c.id);
 
-    await tester.tap(find.text('Anno $y'));
-    await tester.pump();
-    expect(yearTapped, isTrue);
+    /// March: income 3000; first category 1200 in two subcategories, second one 800.
+    void march() {
+      add(OpType.income, 300000, mains[8].id, DateTime(y, 3, 1));
+      add(OpType.expense, 70000, subsOf(mains[0])[0].id, DateTime(y, 3, 5));
+      add(OpType.expense, 50000, subsOf(mains[0])[1].id, DateTime(y, 3, 6));
+      add(OpType.expense, 80000, mains[1].id, DateTime(y, 3, 7));
+      s.showMonth(DateTime(y, 3, 10));
+    }
 
-    final march = find.text(monthYear(DateTime(y, 3, 1)));
-    await tester.scrollUntilVisible(march, 300);
-    await tester.pumpAndSettle(); // finish the scroll animation
-    await tester.tap(march);
-    await tester.pump();
-    expect(opened?.start, DateTime(y, 3, 1));
+    testWidgets('month with savings', (tester) async {
+      tallView(tester);
+      march();
+      await tester.pumpWidget(app(report()));
+      expect(find.text('Bilancio'), findsOneWidget);
+      expect(find.text('Flusso di cassa'), findsOneWidget);
+      expect(find.text('Spese per categoria'), findsOneWidget);
+      expect(find.text('Ultimi 12 mesi'), findsOneWidget);
+      expect(find.text('Scostamento dalla media'), findsNothing); // the first month
+      expect(inFlow('Risparmio'), findsOneWidget);
+      expect(find.text('Risparmio 1.000,00 € · 33% delle entrate'), findsOneWidget);
+    });
+
+    testWidgets('month with a deficit, compared with the average', (tester) async {
+      tallView(tester);
+      march();
+      add(OpType.income, 10000, mains[8].id, DateTime(y, 4, 1));
+      add(OpType.expense, 15000, mains[1].id, DateTime(y, 4, 2));
+      s.showMonth(DateTime(y, 4, 10));
+      await tester.pumpWidget(app(report()));
+      expect(inFlow('Dai risparmi'), findsOneWidget);
+      expect(find.text('Disavanzo 50,00 € · 50% oltre le entrate'), findsOneWidget);
+      expect(find.text('Scostamento dalla media'), findsOneWidget);
+      expect(find.text('-68%'), findsOneWidget); // 150 against (800 + 150) / 2
+    });
+
+    testWidgets('a category with subcategories opens in the card and back', (tester) async {
+      tallView(tester);
+      march();
+      await tester.pumpWidget(app(report()));
+      final subs = subsOf(mains[0]);
+      expect(inFlow(subs[0].name), findsNothing);
+      await tester.tap(inFlow(mains[0].name));
+      await tester.pumpAndSettle();
+      expect(inFlow(subs[0].name), findsOneWidget);
+      expect(inFlow(subs[1].name), findsOneWidget);
+      expect(inFlow(mains[1].name), findsNothing);
+      expect(find.text('Spese › ${mains[0].name}'), findsOneWidget);
+      await tester.tap(find.text('Tutte le categorie'));
+      await tester.pumpAndSettle();
+      expect(inFlow(mains[1].name), findsOneWidget);
+
+      await tester.tap(inFlow(mains[0].name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dettaglio di ${mains[0].name}'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatsDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('the open category follows the period until it has no amount', (tester) async {
+      tallView(tester);
+      march();
+      add(OpType.expense, 100, mains[0].id, DateTime(y, 4, 2)); // no subcategories in April
+      add(OpType.expense, 100, mains[1].id, DateTime(y, 5, 2));
+      await tester.pumpWidget(app(report()));
+      await tester.tap(inFlow(mains[0].name));
+      await tester.pumpAndSettle();
+      s.shiftMonth(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Tutte le categorie'), findsOneWidget);
+      s.shiftMonth(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Tutte le categorie'), findsNothing);
+      s.showMonth(DateTime(y, 3, 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Tutte le categorie'), findsNothing);
+    });
+
+    testWidgets('a category without subcategories opens the detail page', (tester) async {
+      tallView(tester);
+      march();
+      await tester.pumpWidget(app(report()));
+      await tester.tap(inFlow(mains[1].name));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatsDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('incomes can be opened too', (tester) async {
+      tallView(tester);
+      march();
+      add(OpType.income, 5000, subsOf(mains[8])[0].id, DateTime(y, 3, 2));
+      await tester.pumpWidget(app(report()));
+      await tester.tap(inFlow(mains[8].name));
+      await tester.pumpAndSettle();
+      expect(find.text('Entrate › ${mains[8].name}'), findsOneWidget);
+      expect(inFlow(subsOf(mains[8])[0].name), findsOneWidget);
+    });
+
+    testWidgets('the merged categories open in the card', (tester) async {
+      tallView(tester);
+      while (mains.length < 12) {
+        s.data.categories.add(Category(id: s.data.newId(), name: 'Extra ${mains.length}', color: palette[3], order: 1000));
+        mains = s.data.children(null);
+      }
+      for (var i = 0; i < 12; i++) {
+        add(OpType.expense, 10000 - i * 500, mains[i].id, DateTime(y, 3, 5));
+      }
+      s.showMonth(DateTime(y, 3, 10));
+      await tester.pumpWidget(app(report()));
+      expect(inFlow(mains[11].name), findsNothing);
+      await tester.tap(inFlow('Altre categorie'));
+      await tester.pumpAndSettle();
+      expect(inFlow(mains[11].name), findsOneWidget);
+      expect(find.text('Spese › Altre categorie'), findsOneWidget);
+      expect(find.textContaining('Dettaglio di'), findsNothing);
+    });
+
+    testWidgets('year mode: one column per year, change from the year before', (tester) async {
+      tallView(tester);
+      march();
+      add(OpType.expense, 40000, mains[1].id, DateTime(y - 1, 5, 5));
+      await tester.pumpWidget(app(report()));
+      await tester.tap(find.text('Anno'));
+      await tester.pumpAndSettle();
+      expect(s.summaryByYear, isTrue);
+      expect(find.text('Bilancio'), findsOneWidget);
+      expect(find.text('Flusso di cassa'), findsOneWidget);
+      expect(find.text('Anno per anno'), findsOneWidget);
+      expect(find.text('Variazione sul ${y - 1}'), findsOneWidget);
+      expect(find.text('+100%'), findsOneWidget);
+
+      await tester.tap(find.text('${y - 1}'));
+      await tester.pumpAndSettle();
+      expect(s.shownYear, y - 1);
+      expect(find.textContaining('Variazione sul'), findsNothing);
+    });
+
+    testWidgets('Report and Riepilogo share the period and Mese | Anno', (tester) async {
+      tallView(tester);
+      march();
+      await tester.pumpWidget(app(ListenableBuilder(listenable: s, builder: (_, _) => HomeShell(state: s))));
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      expect(find.text('03/$y'), findsOneWidget);
+      await tester.tap(find.text('Anno'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('$y')), findsOneWidget);
+      await tester.tap(find.text('Riepilogo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OverviewTab), findsOneWidget);
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('$y')), findsOneWidget);
+    });
+
+    testWidgets('a month without operations', (tester) async {
+      tallView(tester);
+      march();
+      s.showMonth(DateTime(y, 4, 10));
+      await tester.pumpWidget(app(report()));
+      expect(find.text('Senza dati'), findsOneWidget);
+      expect(find.text('Flusso di cassa'), findsNothing);
+      expect(find.text('Scostamento dalla media'), findsNothing);
+      expect(find.text('Spese per categoria'), findsOneWidget);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('demo data on a narrow phone, ${brightness.name}', (tester) async {
+        narrowView(tester);
+        s.data = demoData(today());
+        await tester.pumpWidget(app(report(theme: buildTheme(brightness))));
+        expect(tester.takeException(), isNull);
+        s.shiftMonth(-1); // a complete month
+        await tester.pumpAndSettle();
+        final home = s.data.children(null)[3].name;
+        await tester.tap(inFlow(home));
+        await tester.pumpAndSettle();
+        expect(find.text('Spese › $home'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Anno'));
+        await tester.pumpAndSettle();
+        expect(find.text('Flusso di cassa'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

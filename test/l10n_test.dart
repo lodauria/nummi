@@ -26,7 +26,6 @@ void main() {
   test('lists in the texts have the right length', () {
     for (final l in [en, it]) {
       expect(splitList(l.monthsShort).length, 12);
-      expect(splitList(l.monthsLong).length, 12);
       expect(splitList(l.monthsInDate).length, 12);
       expect(splitList(l.weekdays).length, 7);
       expect(l.csvHeader.split(';').length, 9);

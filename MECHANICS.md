@@ -41,11 +41,11 @@ Platform: Android app built with Flutter.
   stop at the current month / year (`Period.hasNextUpTo`) and, going back, at the one
   holding the first operation (`Data.firstOperationDate`, `Period.hasPreviousFrom`). CSV
   export keeps every operation.
-* **Month picker**: tapping the month title (Operazioni, Riepilogo by month) slides down from
+* **Month picker**: tapping the month title (Operazioni, Riepilogo and Report by month) slides down from
   the top a year with its 12 months, limited the same way, and a "Mese corrente" button
   (`pickMonth`). The title looks the same as before, with no extra icon.
 * **Month period** starts on the "first day of the month" setting (default 1); if today is before
-  it, the period began last month (`monthPeriod`). Riepilogo Anno and Report use the year's
+  it, the period began last month (`monthPeriod`). Anno in Riepilogo and Report uses the year's
   twelve month periods (`statYear`; with first day 1 it is the calendar year).
 * **Exclude transfers from statistics**: default **true** (`Data.statOps`).
 * **Group expenses and incomes by category** (`Settings.netByCategory`, default **true**): in
@@ -92,10 +92,22 @@ Platform: Android app built with Flutter.
   year before); for a tag its expense and income amounts and the net; then a line of the last
   12 months or of the year's months, subcategories (or, for a tag, categories) and operations.
   Its arrows move the same month / year.
-* **Report**: one year (`statYear`: the twelve month periods, so with a first day other than 1
-  it does not match the calendar year) with gain / loss, the savings accumulated month by month
-  (line, dashed zero) and one card per month (income, expense, net, expense pie). Tapping the
-  year or a month shows it in Riepilogo. Statistics: `lib/stats.dart`.
+* **Report**: charts for the same month or year as Riepilogo (same Mese | Anno switch, same
+  statistics rules, so the totals match). Data: `ReportStats` in `lib/stats.dart`; drawing:
+  `lib/report_charts.dart`. Four cards:
+  * **Bilancio**: income and expense bars, with the savings or the deficit.
+  * **Flusso di cassa**: income categories on the left, expense categories on the right; the
+    difference is "Risparmio" on the right or "Dai risparmi" on the left, so both sides are equal.
+    Beyond 7 expense or 4 income categories the smallest ones become "Altre categorie" (never
+    just one). Tapping a category with subcategories in the period (chevron, notched bar), or
+    "Altre categorie", shows its breakdown in the card; one without (arrow icon) opens the
+    detail page. The open category stays while moving between periods, as long as it has an
+    amount there. Netted subcategories on the other side are drawn next to their main category.
+  * **Spese per categoria**: stacked columns for the last 12 months, or one per year (at most
+    6); the 6 largest categories keep their colour. Tapping a column shows that period.
+  * **Scostamento dalla media** (month: against the average of the last 12 months) or
+    **Variazione sul {year}** (year: against `previousYearAmount`), at most 8 categories; hidden
+    when there is nothing earlier to compare with.
 * **Settings defaults**: simple date format on, first month day 1, category in first line off,
   hide tags off, exclude transfers on, group by category on, default title = category **off**, title required off,
   planned months 12, automatic backups off (10 kept).

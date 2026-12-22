@@ -64,7 +64,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The month shown by the Operations and Overview tabs (and the year around it).
+  /// The month shown by every tab; Riepilogo and Report can show the year around it instead.
   DateTime cursor = today();
   final OpFilter homeFilter = OpFilter();
 
@@ -88,7 +88,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Riepilogo shows the year of [month] instead of the month.
+  /// Riepilogo and Report show the year of [month] instead of the month.
   bool summaryByYear = false;
 
   int get shownYear => month.start.year;
@@ -108,14 +108,6 @@ class AppState extends ChangeNotifier {
   }
 
   void setSummaryByYear(bool byYear) {
-    summaryByYear = byYear;
-    notifyListeners();
-  }
-
-  /// From Report: shows the month containing [day], or its year with [byYear].
-  void showInSummary(DateTime day, {required bool byYear}) {
-    final now = today();
-    cursor = day.isAfter(now) ? now : dateOnly(day);
     summaryByYear = byYear;
     notifyListeners();
   }

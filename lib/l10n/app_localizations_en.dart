@@ -131,10 +131,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthsShort => 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
 
   @override
-  String get monthsLong =>
-      'January|February|March|April|May|June|July|August|September|October|November|December';
-
-  @override
   String get monthsInDate =>
       'January|February|March|April|May|June|July|August|September|October|November|December';
 
@@ -145,11 +141,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String longDate(String weekday, String day, String month, String year) {
     return '$weekday, $month $day, $year';
-  }
-
-  @override
-  String monthYear(String month, String year) {
-    return '$month $year';
   }
 
   @override
@@ -458,16 +449,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tags => 'Tags';
 
   @override
-  String get yearGain => 'In profit';
-
-  @override
-  String get yearLoss => 'At a loss';
-
-  @override
-  String get savingsTrendCaption =>
-      'Income minus expenses since the start of the year: above zero you are saving.';
-
-  @override
   String get monthlyAverage => 'Monthly average';
 
   @override
@@ -490,6 +471,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendByMonth => 'Month by month';
+
+  @override
+  String get reportBalance => 'Balance';
+
+  @override
+  String balanceSaved(String amount) {
+    return 'Saved $amount';
+  }
+
+  @override
+  String balanceSavedShare(String amount, String percent) {
+    return 'Saved $amount · $percent of income';
+  }
+
+  @override
+  String balanceDeficit(String amount) {
+    return 'Deficit $amount';
+  }
+
+  @override
+  String balanceDeficitShare(String amount, String percent) {
+    return 'Deficit $amount · $percent over income';
+  }
+
+  @override
+  String get cashFlow => 'Cash flow';
+
+  @override
+  String get flowSavings => 'Savings';
+
+  @override
+  String get flowFromSavings => 'From savings';
+
+  @override
+  String get otherCategories => 'Other categories';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String detailsOf(String name) {
+    return '$name details';
+  }
+
+  @override
+  String get legendOpensSubcategories => 'opens subcategories';
+
+  @override
+  String get legendOpensDetails => 'opens details';
+
+  @override
+  String get expensesByCategory => 'Expenses by category';
+
+  @override
+  String get yearByYear => 'Year by year';
+
+  @override
+  String get deviationFromAverage => 'Deviation from average';
+
+  @override
+  String changeFromYear(String year) {
+    return 'Change from $year';
+  }
+
+  @override
+  String get deviationMonthCaption =>
+      'Each category\'s expenses against its monthly average over the last 12 months.';
+
+  @override
+  String get deviationYearCaption =>
+      'Each category\'s expenses against the year before.';
 
   @override
   String get filter => 'Filter';
@@ -669,11 +721,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterActive => 'Filter active';
-
-  @override
-  String yearTitle(String year) {
-    return 'Year $year';
-  }
 
   @override
   String get month => 'Month';

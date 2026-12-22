@@ -76,10 +76,6 @@
   "@monthsShort": {
     "description": "12 short month names separated by |."
   },
-  "monthsLong": "January|February|March|April|May|June|July|August|September|October|November|December",
-  "@monthsLong": {
-    "description": "12 month names separated by |, as used alone (e.g. \"November 2026\")."
-  },
   "monthsInDate": "January|February|March|April|May|June|July|August|September|October|November|December",
   "@monthsInDate": {
     "description": "12 month names separated by |, as used inside a full date (see longDate)."
@@ -98,17 +94,6 @@
       "day": {
         "type": "String"
       },
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "monthYear": "{month} {year}",
-  "@monthYear": {
-    "placeholders": {
       "month": {
         "type": "String"
       },
@@ -358,9 +343,6 @@
   "tabOverview": "Overview",
   "tabReports": "Reports",
   "tags": "Tags",
-  "yearGain": "In profit",
-  "yearLoss": "At a loss",
-  "savingsTrendCaption": "Income minus expenses since the start of the year: above zero you are saving.",
   "monthlyAverage": "Monthly average",
   "vsAverage": "Compared with the average",
   "vsLastYear": "Compared with last year",
@@ -369,6 +351,73 @@
   "byCategory": "By category",
   "trendLast12": "Last 12 months",
   "trendByMonth": "Month by month",
+  "reportBalance": "Balance",
+  "balanceSaved": "Saved {amount}",
+  "@balanceSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceSavedShare": "Saved {amount} · {percent} of income",
+  "@balanceSavedShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceDeficit": "Deficit {amount}",
+  "@balanceDeficit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceDeficitShare": "Deficit {amount} · {percent} over income",
+  "@balanceDeficitShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "cashFlow": "Cash flow",
+  "flowSavings": "Savings",
+  "flowFromSavings": "From savings",
+  "otherCategories": "Other categories",
+  "allCategories": "All categories",
+  "detailsOf": "{name} details",
+  "@detailsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "legendOpensSubcategories": "opens subcategories",
+  "legendOpensDetails": "opens details",
+  "expensesByCategory": "Expenses by category",
+  "yearByYear": "Year by year",
+  "deviationFromAverage": "Deviation from average",
+  "changeFromYear": "Change from {year}",
+  "@changeFromYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "deviationMonthCaption": "Each category's expenses against its monthly average over the last 12 months.",
+  "deviationYearCaption": "Each category's expenses against the year before.",
   "filter": "Filter",
   "filterOperations": "Filter operations",
   "exitDemo": "Exit demo",
@@ -474,14 +523,6 @@
   "noOperationsMatchFilter": "No operations match the filter.",
   "welcomeAddOperation": "Welcome!\nTap the + button to add an operation.",
   "filterActive": "Filter active",
-  "yearTitle": "Year {year}",
-  "@yearTitle": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "month": "Month",
   "year": "Year",
   "invalidAmount": "Invalid amount",

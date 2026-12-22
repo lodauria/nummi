@@ -123,18 +123,6 @@ extension DataStats on Data {
     return n == 0 ? 0 : (sum / n).round();
   }
 
-  /// Income − expense summed month after month over [months].
-  List<int> accumulatedNet(List<Period> months, {DateTime? now}) {
-    var acc = 0;
-    final out = <int>[];
-    for (final p in months) {
-      final (inc, exp) = totals(p, now: now);
-      acc += inc - exp;
-      out.add(acc);
-    }
-    return out;
-  }
-
   /// Amount per category of [s]'s operations of one [type] in [p], largest first: by exact
   /// category for a category (its subcategories and itself), by main category for a tag.
   /// When netted, a category on the other side has a negative amount and zeros are left out.
@@ -163,5 +151,148 @@ extension DataStats on Data {
     final list = [for (final t in {...inc.keys, ...exp.keys}) (t, inc[t] ?? 0, exp[t] ?? 0)];
     list.sort((a, b) => (b.$2 + b.$3).compareTo(a.$2 + a.$3));
     return list;
+  }
+}
+
+enum FlowKind { category, other, savings, fromSavings }
+
+/// One box of the cash-flow diagram.
+class FlowNode {
+  final FlowKind kind;
+  /// For [FlowKind.category]; null is "uncategorized".
+  final int? category;
+  final int amount; // always > 0
+  /// Positive breakdown amounts, largest first, when the category has subcategories in the
+  /// period; empty otherwise.
+  final List<int> parts;
+  /// For [FlowKind.other]: the merged categories, largest first.
+  final List<(int?, int)> merged;
+  const FlowNode(this.kind, this.amount, {this.category, this.parts = const [], this.merged = const []});
+  bool get hasSubcategories => parts.isNotEmpty;
+}
+
+/// Money entering on the left and leaving on the right; both columns have the same total.
+class CashFlow {
+  final List<FlowNode> left, right;
+  const CashFlow(this.left, this.right);
+  bool get isEmpty => left.isEmpty && right.isEmpty;
+}
+
+/// Stacked columns: [values] has one list per period, with one amount per entry of
+/// [categories] plus a last amount for the merged rest when [hasOther].
+class ExpenseColumns {
+  final List<Period> periods;
+  final List<int?> categories; // stack order, largest total first
+  final bool hasOther;
+  final List<List<int>> values;
+  const ExpenseColumns(this.periods, this.categories, this.hasOther, this.values);
+  bool get isEmpty => values.every((c) => c.every((v) => v == 0));
+}
+
+/// The data of the Report charts.
+extension ReportStats on Data {
+  FlowNode _categoryNode(int? cat, int amount, OpType side, Period p, DateTime? now) {
+    var parts = const <int>[];
+    if (cat != null) {
+      final rows = subjectBreakdown(StatSubject.category(cat, side), side, p, now: now);
+      if (rows.any((r) => r.$1 != cat)) parts = [for (final r in rows) if (r.$2 > 0) r.$2];
+    }
+    return FlowNode(FlowKind.category, amount, category: cat, parts: parts);
+  }
+
+  /// Income categories on the left, expense categories on the right; the difference is a
+  /// savings node on the shorter side. Beyond the limits the smallest categories of a side are
+  /// merged, but never just one.
+  CashFlow cashFlow(Period p, {int maxIncome = 4, int maxExpense = 7, DateTime? now}) {
+    (List<FlowNode>, int) column(OpType side, int max) {
+      final rows = byCategory(p, side, now: now);
+      final shown = rows.length >= max + 2 ? max : rows.length;
+      final rest = rows.sublist(shown);
+      final nodes = [
+        for (final (cat, amount) in rows.take(shown)) _categoryNode(cat, amount, side, p, now),
+        if (rest.isNotEmpty) FlowNode(FlowKind.other, rest.fold(0, (a, r) => a + r.$2), merged: rest),
+      ];
+      return (nodes, rows.fold(0, (a, r) => a + r.$2));
+    }
+
+    final (left, inc) = column(OpType.income, maxIncome);
+    final (right, exp) = column(OpType.expense, maxExpense);
+    if (inc > exp) right.add(FlowNode(FlowKind.savings, inc - exp));
+    if (exp > inc) left.add(FlowNode(FlowKind.fromSavings, exp - inc));
+    return CashFlow(left, right);
+  }
+
+  /// [category] on one side and its breakdown on the other. Netted rows with the opposite sign
+  /// go next to the category, so the columns stay equal.
+  CashFlow categoryFlow(int? category, OpType side, Period p, {DateTime? now}) {
+    final rows = subjectBreakdown(StatSubject.category(category, side), side, p, now: now);
+    final balance = rows.fold<int>(0, (a, r) => a + r.$2);
+    final many = [for (final (cat, v) in rows) if (v > 0) FlowNode(FlowKind.category, v, category: cat)];
+    final single = [
+      if (balance > 0) FlowNode(FlowKind.category, balance, category: category),
+      for (final (cat, v) in rows.reversed) if (v < 0) FlowNode(FlowKind.category, -v, category: cat),
+    ];
+    return side == OpType.expense ? CashFlow(single, many) : CashFlow(many, single);
+  }
+
+  /// The merged node [other] on its side and the categories it stands for on the other.
+  CashFlow otherFlow(FlowNode other, OpType side, Period p, {DateTime? now}) {
+    final many = [for (final (cat, amount) in other.merged) _categoryNode(cat, amount, side, p, now)];
+    return side == OpType.expense ? CashFlow([other], many) : CashFlow(many, [other]);
+  }
+
+  /// Expenses of each period by category; beyond the [maxCategories] with the largest total
+  /// they are merged.
+  ExpenseColumns expenseColumns(List<Period> periods, {int maxCategories = 6, DateTime? now}) {
+    final columns = [for (final p in periods) {for (final (cat, v) in byCategory(p, OpType.expense, now: now)) cat: v}];
+    final totals = <int?, int>{};
+    for (final c in columns) {
+      c.forEach((cat, v) => totals[cat] = (totals[cat] ?? 0) + v);
+    }
+    final sorted = totals.keys.toList()..sort((a, b) => totals[b]!.compareTo(totals[a]!));
+    final shown = sorted.take(maxCategories).toList();
+    final rest = sorted.skip(maxCategories).toList();
+    return ExpenseColumns(periods, shown, rest.isNotEmpty, [
+      for (final c in columns)
+        [
+          for (final cat in shown) c[cat] ?? 0,
+          if (rest.isNotEmpty) rest.fold(0, (a, cat) => a + (c[cat] ?? 0)),
+        ],
+    ]);
+  }
+
+  /// The years to compare, at most [max]: the latest ones, or those from [shownYear] on when it
+  /// is older.
+  List<int> reportYears(int shownYear, {int max = 6, DateTime? now}) {
+    final firstDate = firstOperationDate(now: now);
+    if (firstDate == null) return [shownYear];
+    final fd = settings.firstDayOfMonth;
+    var first = monthPeriod(firstDate, fd).start.year;
+    var last = monthPeriod(now ?? today(), fd).start.year;
+    if (last - first + 1 > max) {
+      first = last - max + 1;
+      if (shownYear < first) {
+        first = shownYear;
+        last = shownYear + max - 1;
+      }
+    }
+    return [for (var y = first; y <= last; y++) y];
+  }
+
+  /// (category, amount, percent difference from the reference), largest amount first. The
+  /// reference is the average of the 12 months ending with [p] or, when [p] is the year [year],
+  /// the year before. Categories without a positive reference are left out.
+  List<(int?, int, double)> expenseDeviations(Period p, {int? year, int max = 8, DateTime? now}) {
+    final months = last12Months(p, settings.firstDayOfMonth);
+    final out = <(int?, int, double)>[];
+    for (final (cat, amount) in byCategory(p, OpType.expense, now: now)) {
+      if (out.length == max) break;
+      final s = StatSubject.category(cat, OpType.expense);
+      final reference = year == null
+          ? monthlyAverage(monthlyAmounts(s, OpType.expense, months, now: now), months, now: now)
+          : previousYearAmount(s, OpType.expense, year, now: now);
+      if (reference > 0) out.add((cat, amount, (amount - reference) / reference * 100));
+    }
+    return out;
   }
 }

@@ -87,10 +87,6 @@ void main() {
       expect(d.monthlyAverage(amounts, months, now: now), 425);
     });
 
-    test('accumulated net month after month', () {
-      expect(d.accumulatedNet(yearMonths(2026, 1, now), now: now), [0, 0, -1500, 1450, 850, 850]);
-    });
-
     test('breakdown of a main category by exact category', () {
       expect(d.subjectBreakdown(StatSubject.category(main, OpType.expense), OpType.expense, year, now: now), [(main, 1000), (sub, 700)]);
     });
@@ -176,7 +172,6 @@ void main() {
       expect(d.settings.excludeTransfersFromStats, isTrue);
       expect(d.subjectTotals(StatSubject.category(tr, OpType.expense), year, now: now), (0, 0));
       expect(d.totals(year, now: now), (0, 100));
-      expect(d.accumulatedNet(yearMonths(2026, 1, now), now: now), [0, 0, -100, -100, -100, -100]);
     });
 
     test('counted when the setting is off', () {
@@ -243,12 +238,10 @@ void main() {
 
     test('off: both sides are listed and the net is the same', () {
       final (i, e) = d.totals(year, now: now);
-      final acc = d.accumulatedNet(yearMonths(2026, 1, now), now: now);
       d.settings.netByCategory = false;
       final (i2, e2) = d.totals(year, now: now);
       expect((i2, e2), (11000, 5300));
       expect(i2 - e2, i - e);
-      expect(d.accumulatedNet(yearMonths(2026, 1, now), now: now), acc);
       expect(d.byCategory(month(3), OpType.income, now: now), [(work, 9000), (sport, 1000)]);
     });
 
@@ -269,20 +262,20 @@ void main() {
     });
   });
 
-  group('Riepilogo year navigation', () {
+  group('year navigation', () {
     test('with first day 15 the year is twelve month periods', () {
       final s = AppState()..data = Data.withDefaults();
       s.data.settings.firstDayOfMonth = 15;
       final t = today();
       s.data.operations.add(Operation(id: s.data.newId(), type: OpType.expense, amountCents: 100, date: DateTime(t.year - 2, 1, 20), account: s.data.accounts[0].id));
-      s.showInSummary(DateTime(t.year - 1, 6, 20), byYear: true);
+      s.showMonth(DateTime(t.year - 1, 6, 20));
       expect(s.shownYear, t.year - 1);
       expect(s.year.start, DateTime(t.year - 1, 1, 15));
       expect(s.year.end, DateTime(t.year, 1, 14));
       expect(yearMonths(t.year - 1, 15, t).length, 12);
       expect(yearMonths(t.year - 1, 15, t).last.end, DateTime(t.year, 1, 14));
       // a day in the year's last period (before the 15th of January) still belongs to it
-      s.showInSummary(statYear(t.year - 1, 15).end, byYear: true);
+      s.showMonth(statYear(t.year - 1, 15).end);
       expect(s.shownYear, t.year - 1);
       s.shiftYear(-1);
       expect(s.shownYear, t.year - 2);
@@ -295,7 +288,7 @@ void main() {
       s.data.settings.firstDayOfMonth = 15;
       final t = today();
       s.data.operations.add(Operation(id: s.data.newId(), type: OpType.expense, amountCents: 100, date: DateTime(t.year - 2, 1, 20), account: s.data.accounts[0].id));
-      s.showInSummary(DateTime(t.year - 1, 12, 31), byYear: true);
+      s.showMonth(DateTime(t.year - 1, 12, 31));
       s.shiftYear(1);
       expect(s.cursor.isAfter(t), isFalse);
     });
@@ -320,18 +313,213 @@ void main() {
       s.shiftYear(1);
       expect(s.shownYear, t.year);
     });
+  });
 
-    test('showInSummary picks month or year and never goes past today', () {
-      final s = AppState()..data = Data.withDefaults();
-      s.data.settings.firstDayOfMonth = 1;
-      s.showInSummary(DateTime(2020, 3, 1), byYear: false);
-      expect(s.summaryByYear, isFalse);
-      expect(s.month.start, DateTime(2020, 3, 1));
-      s.showInSummary(today().add(const Duration(days: 40)), byYear: true);
-      expect(s.summaryByYear, isTrue);
-      expect(s.cursor, today());
-      s.setSummaryByYear(false);
-      expect(s.summaryByYear, isFalse);
+  group('report', () {
+    const e = OpType.expense, i = OpType.income;
+    final now = DateTime(2026, 6, 15);
+    Period month(int m, [int year = 2026]) => monthPeriod(DateTime(year, m, 1), 1);
+    late Data d;
+    late List<int> mains;
+    late int sub1, sub2;
+    void add(OpType t, int cents, int? cat, [DateTime? date]) =>
+        d.operations.add(Operation(id: d.newId(), type: t, amountCents: cents, category: cat, date: date ?? DateTime(2026, 3, 5), account: d.accounts[0].id));
+    int sum(List<FlowNode> nodes) => nodes.fold(0, (a, n) => a + n.amount);
+    void expectBalanced(CashFlow f) => expect(sum(f.left), sum(f.right));
+    List<(int?, int)> cats(List<FlowNode> nodes) => [for (final n in nodes) (n.category, n.amount)];
+
+    setUp(() {
+      d = Data.withDefaults();
+      d.settings.firstDayOfMonth = 1;
+      while (d.children(null).length < 12) {
+        d.categories.add(Category(id: d.newId(), name: 'Extra', color: palette.first, order: 1000));
+      }
+      mains = [for (final c in d.children(null)) c.id];
+      sub1 = d.children(mains[0])[0].id;
+      sub2 = d.children(mains[0])[1].id;
+    });
+
+    test('cash flow with a surplus ends in savings', () {
+      add(i, 3000, mains[8]);
+      add(e, 800, mains[1]);
+      add(e, 1200, mains[0]);
+      final f = d.cashFlow(month(3), now: now);
+      expect(cats(f.left), [(mains[8], 3000)]);
+      expect(cats(f.right), [(mains[0], 1200), (mains[1], 800), (null, 1000)]);
+      expect(f.right.last.kind, FlowKind.savings);
+      expectBalanced(f);
+      final (inc, exp) = d.totals(month(3), now: now);
+      expect((sum(f.left), sum(f.right) - 1000), (inc, exp));
+    });
+
+    test('cash flow with a deficit starts from savings; equal sides need neither', () {
+      add(i, 1000, mains[8]);
+      add(e, 1500, mains[0]);
+      final f = d.cashFlow(month(3), now: now);
+      expect(f.left.last.kind, FlowKind.fromSavings);
+      expect(f.left.last.amount, 500);
+      expect([for (final n in f.right) n.kind], [FlowKind.category]);
+      expectBalanced(f);
+      add(i, 500, mains[8]);
+      final equal = d.cashFlow(month(3), now: now);
+      expect([for (final n in [...equal.left, ...equal.right]) n.kind], [FlowKind.category, FlowKind.category]);
+    });
+
+    test('an empty period has an empty cash flow', () {
+      expect(d.cashFlow(month(3), now: now).isEmpty, isTrue);
+    });
+
+    test('the smallest categories are merged, never just one', () {
+      for (var k = 0; k < 8; k++) {
+        add(e, 1000 - k * 10, mains[k]);
+      }
+      var f = d.cashFlow(month(3), now: now);
+      expect(f.right.length, 8);
+      expect(f.right.every((n) => n.kind == FlowKind.category), isTrue);
+      add(e, 5, mains[9]);
+      f = d.cashFlow(month(3), now: now);
+      expect(f.right.length, 8);
+      final other = f.right.last;
+      expect(other.kind, FlowKind.other);
+      expect(other.merged, [(mains[7], 930), (mains[9], 5)]);
+      expect(other.amount, 935);
+      expectBalanced(f);
+
+      final o = d.otherFlow(other, e, month(3), now: now);
+      expect(o.left.single.kind, FlowKind.other);
+      expect(cats(o.right), other.merged);
+      expectBalanced(o);
+    });
+
+    test('income categories are merged after the fourth, before "from savings"', () {
+      for (var k = 0; k < 6; k++) {
+        add(i, 100 - k, mains[k]);
+      }
+      add(e, 5000, mains[8]);
+      final f = d.cashFlow(month(3), now: now);
+      expect([for (final n in f.left) n.kind], [...List.filled(4, FlowKind.category), FlowKind.other, FlowKind.fromSavings]);
+      final o = d.otherFlow(f.left[4], i, month(3), now: now);
+      expect(o.right.single.kind, FlowKind.other);
+      expect(o.left.length, 2);
+    });
+
+    test('parts and drill level of a category with subcategories', () {
+      add(e, 300, mains[0]);
+      add(e, 700, sub1);
+      add(e, 500, sub2);
+      add(e, 100, mains[1]);
+      add(e, 50, null);
+      final f = d.cashFlow(month(3), now: now);
+      expect(f.right[0].parts, [700, 500, 300]);
+      expect(f.right[1].hasSubcategories, isFalse);
+      expect(f.right[2].category, isNull);
+      expect(f.right[2].hasSubcategories, isFalse);
+
+      final drill = d.categoryFlow(mains[0], e, month(3), now: now);
+      expect(cats(drill.left), [(mains[0], 1500)]);
+      expect(cats(drill.right), [(sub1, 700), (sub2, 500), (mains[0], 300)]);
+    });
+
+    test('drill level of an income is mirrored', () {
+      add(i, 300, mains[0]);
+      add(i, 700, sub1);
+      final drill = d.categoryFlow(mains[0], i, month(3), now: now);
+      expect(cats(drill.left), [(sub1, 700), (mains[0], 300)]);
+      expect(cats(drill.right), [(mains[0], 1000)]);
+    });
+
+    test('a category with both types follows the netting setting', () {
+      add(e, 5000, mains[0]);
+      add(i, 1000, mains[0]);
+      var f = d.cashFlow(month(3), now: now);
+      expect(cats(f.right), [(mains[0], 4000)]);
+      expect(f.left.single.kind, FlowKind.fromSavings);
+      d.settings.netByCategory = false;
+      f = d.cashFlow(month(3), now: now);
+      expect(cats(f.right), [(mains[0], 5000)]);
+      expect(cats(f.left), [(mains[0], 1000), (null, 4000)]);
+    });
+
+    test('drill level with subcategories on the opposite side stays balanced', () {
+      add(e, 5000, mains[0]);
+      add(i, 1000, sub1);
+      var drill = d.categoryFlow(mains[0], e, month(3), now: now);
+      expect(cats(drill.left), [(mains[0], 4000), (sub1, 1000)]);
+      expect(cats(drill.right), [(mains[0], 5000)]);
+      add(i, 9000, sub2);
+      drill = d.categoryFlow(mains[0], i, month(3), now: now);
+      expect(cats(drill.left), [(sub2, 9000), (sub1, 1000)]);
+      expect(cats(drill.right), [(mains[0], 5000), (mains[0], 5000)]);
+    });
+
+    test('expense columns: stack order by total, the rest merged', () {
+      add(e, 100, mains[0], DateTime(2026, 2, 5));
+      add(e, 300, mains[1], DateTime(2026, 2, 5));
+      add(e, 350, mains[0]);
+      add(e, 20, mains[2]);
+      final periods = [month(2), month(3)];
+      final all = d.expenseColumns(periods, now: now);
+      expect(all.categories, [mains[0], mains[1], mains[2]]);
+      expect(all.hasOther, isFalse);
+      expect(all.values, [[100, 300, 0], [350, 0, 20]]);
+      final one = d.expenseColumns(periods, maxCategories: 1, now: now);
+      expect(one.categories, [mains[0]]);
+      expect(one.hasOther, isTrue);
+      expect(one.values, [[100, 300], [350, 20]]);
+      expect(d.expenseColumns([month(1)], now: now).isEmpty, isTrue);
+    });
+
+    test('expense columns keep six categories', () {
+      for (var k = 0; k < 7; k++) {
+        add(e, 700 - k * 100, mains[k]);
+      }
+      final c = d.expenseColumns([statYear(2026, 1)], now: now);
+      expect(c.categories, mains.take(6));
+      expect(c.values.single, [700, 600, 500, 400, 300, 200, 100]);
+    });
+
+    test('years to compare', () {
+      expect(d.reportYears(2026, now: now), [2026]);
+      add(e, 1, mains[0], DateTime(2024, 5, 1));
+      expect(d.reportYears(2026, now: now), [2024, 2025, 2026]);
+      add(e, 1, mains[0], DateTime(2015, 5, 1));
+      expect(d.reportYears(2026, now: now), [2021, 2022, 2023, 2024, 2025, 2026]);
+      expect(d.reportYears(2017, now: now), [2017, 2018, 2019, 2020, 2021, 2022]);
+    });
+
+    test('deviations of a month from the average', () {
+      add(e, 100, mains[0], DateTime(2026, 1, 5));
+      add(e, 100, mains[0], DateTime(2026, 2, 5));
+      add(e, 150, mains[0]);
+      final months = last12Months(month(3), 1);
+      final average = d.monthlyAverage(d.monthlyAmounts(StatSubject.category(mains[0], e), e, months, now: now), months, now: now);
+      expect(average, 117);
+      final (cat, amount, percent) = d.expenseDeviations(month(3), now: now).single;
+      expect((cat, amount), (mains[0], 150));
+      expect(percent, closeTo((150 - average) / average * 100, 1e-9));
+      expect(percent, greaterThan(0));
+      expect(d.expenseDeviations(month(1), now: now).single.$3, 0.0);
+    });
+
+    test('a category whose average is not positive has no deviation', () {
+      add(i, 5000, mains[0], DateTime(2026, 2, 5));
+      add(e, 100, mains[0]);
+      expect(d.expenseDeviations(month(3), now: now), isEmpty);
+    });
+
+    test('deviations of a year from the one before', () {
+      add(e, 2000, mains[0], DateTime(2025, 3, 5));
+      add(e, 9999, mains[0], DateTime(2025, 6, 16)); // after the same day last year
+      add(e, 2500, mains[0]);
+      add(e, 400, mains[1]);
+      expect(d.expenseDeviations(statYear(2026, 1), year: 2026, now: now), [(mains[0], 2500, 25.0)]);
+    });
+
+    test('at most eight deviations', () {
+      for (var k = 0; k < 10; k++) {
+        add(e, 100 + k, mains[k]);
+      }
+      expect(d.expenseDeviations(month(3), now: now).length, 8);
     });
   });
 }
