@@ -474,6 +474,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vsAverage => 'Compared with the average';
 
   @override
+  String get vsLastYear => 'Compared with last year';
+
+  @override
   String get shareOfTotal => 'Share of total';
 
   @override

@@ -95,6 +95,20 @@ extension DataStats on Data {
           _subjectOps(s, p, now).fold(0, (a, o) => o.type == type ? a + o.amountCents : (isNetted(s) ? a - o.amountCents : a)),
       ];
 
+  /// The amount of [s] of one [type] in the year before [year], to compare [year] with: the
+  /// whole year, or up to the same day when [year] is still running at [now]. When netted, it is
+  /// negative if the balance was on the other side.
+  int previousYearAmount(StatSubject s, OpType type, int year, {DateTime? now}) {
+    final day = now ?? today();
+    var p = statYear(year - 1, settings.firstDayOfMonth);
+    if (!statYear(year, settings.firstDayOfMonth).end.isBefore(day)) {
+      // 29 February becomes 28 February
+      final last = daysInMonth(day.year - 1, day.month);
+      p = Period(p.start, DateTime(day.year - 1, day.month, day.day > last ? last : day.day));
+    }
+    return monthlyAmounts(s, type, [p], now: now).single;
+  }
+
   /// Average of [amounts] (one per month of [months]) over the months that end on or after the
   /// first operation; 0 when there is none.
   int monthlyAverage(List<int> amounts, List<Period> months, {DateTime? now}) {

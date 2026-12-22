@@ -363,6 +363,7 @@
   "savingsTrendCaption": "Income minus expenses since the start of the year: above zero you are saving.",
   "monthlyAverage": "Monthly average",
   "vsAverage": "Compared with the average",
+  "vsLastYear": "Compared with last year",
   "shareOfTotal": "Share of total",
   "subcategories": "Subcategories",
   "byCategory": "By category",

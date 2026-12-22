@@ -8,6 +8,7 @@ import 'package:nummi/screens/stats_detail.dart';
 import 'package:nummi/screens/tabs.dart';
 import 'package:nummi/state.dart';
 import 'package:nummi/stats.dart';
+import 'package:nummi/theme.dart';
 import 'package:nummi/widgets.dart';
 
 void main() {
@@ -106,6 +107,38 @@ void main() {
     expect(find.text(fmtMoney(3000, '€')), findsWidgets); // year total
     expect(find.text('Media al mese'), findsOneWidget);
     expect(find.text(fmtMoney(3000 ~/ 10, '€')), findsOneWidget); // March..December
+  });
+
+  testWidgets('detail page of a category compares a year with the one before', (tester) async {
+    tallView(tester);
+    final s = stateWithDefaults();
+    final d = s.data;
+    final y = today().year - 1;
+    final cat = d.children(null).first.id;
+    final acc = d.accounts[0].id;
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 2000, category: cat, date: DateTime(y - 1, 3, 5), account: acc));
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 2500, category: cat, date: DateTime(y, 5, 6), account: acc));
+    s.showMonth(DateTime(y, 5, 10));
+    s.setSummaryByYear(true);
+
+    await tester.pumpWidget(app(ListenableBuilder(
+      listenable: s,
+      builder: (_, _) => StatsDetailScreen(state: s, subject: StatSubject.category(cat, OpType.expense)),
+    )));
+    expect(find.text("Rispetto all'anno scorso"), findsOneWidget);
+    expect(tester.widget<Text>(find.text('+25%')).style!.color, expenseColor);
+
+    // nothing to compare the first year with
+    s.shiftYear(-1);
+    await tester.pump();
+    expect(find.text('Media al mese'), findsOneWidget);
+    expect(find.text("Rispetto all'anno scorso"), findsNothing);
+
+    s.shiftYear(1);
+    s.setSummaryByYear(false);
+    await tester.pump();
+    expect(find.text('Rispetto alla media'), findsOneWidget);
+    expect(find.text("Rispetto all'anno scorso"), findsNothing);
   });
 
   testWidgets('detail page of an empty month shows the empty state', (tester) async {

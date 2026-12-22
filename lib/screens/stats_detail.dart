@@ -46,6 +46,13 @@ class StatsDetailScreen extends StatelessWidget {
           child: Row(children: [Expanded(child: Text(k, style: TextStyle(color: cs.onSurfaceVariant))), v]),
         );
 
+    // How much [total] is above or below [base], in percent: green when it is good news.
+    Widget difference(int total, int base, OpType t) {
+      final diff = (total - base) / base * 100;
+      final good = t == OpType.expense ? diff <= 0 : diff >= 0;
+      return Text('${diff > 0 ? '+' : ''}${fmtPercent(diff)}', style: bold.copyWith(color: good ? incomeColor : expenseColor));
+    }
+
     // Header: a category shows its total, share and averages; a tag its amounts and net.
     final header = <Widget>[];
     int? average;
@@ -60,6 +67,7 @@ class StatsDetailScreen extends StatelessWidget {
       final hasShare = typeTotal > 0 && total <= typeTotal && d.subjectSide(root, p) == t;
       final avg = d.monthlyAverage(amounts[t]!, months);
       average = avg;
+      final lastYear = byYear ? d.previousYearAmount(subject, t, s.shownYear) : 0;
       header.addAll([
         Row(children: [
           categoryAvatar(d, subject.category, size: 40),
@@ -69,12 +77,8 @@ class StatsDetailScreen extends StatelessWidget {
         const SizedBox(height: 8),
         if (hasShare) kv(l.shareOfTotal, Text(fmtPercent(total / typeTotal * 100), style: bold)),
         kv(l.monthlyAverage, sideAmountText(avg, t, cur)),
-        if (!byYear && avg > 0)
-          kv(l.vsAverage, () {
-            final diff = (total - avg) / avg * 100;
-            final good = t == OpType.expense ? diff <= 0 : diff >= 0;
-            return Text('${diff > 0 ? '+' : ''}${fmtPercent(diff)}', style: bold.copyWith(color: good ? incomeColor : expenseColor));
-          }()),
+        if (!byYear && avg > 0) kv(l.vsAverage, difference(total, avg, t)),
+        if (byYear && lastYear > 0) kv(l.vsLastYear, difference(total, lastYear, t)),
       ]);
     } else {
       final net = inc - exp;

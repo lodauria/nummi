@@ -106,6 +106,57 @@ void main() {
     });
   });
 
+  group('previous year amount', () {
+    late Data d;
+    late int cat;
+    late StatSubject subject;
+    void add(OpType t, int cents, DateTime date) =>
+        d.operations.add(Operation(id: d.newId(), type: t, amountCents: cents, category: cat, date: date, account: d.accounts[0].id));
+
+    setUp(() {
+      d = Data.withDefaults();
+      d.settings.firstDayOfMonth = 1;
+      d.settings.netByCategory = false;
+      cat = d.children(null).first.id;
+      subject = StatSubject.category(cat, OpType.expense);
+    });
+
+    test('the current year is compared up to the same day', () {
+      add(OpType.expense, 100, DateTime(2025, 6, 15));
+      add(OpType.expense, 1000, DateTime(2025, 6, 16));
+      expect(d.previousYearAmount(subject, OpType.expense, 2026, now: DateTime(2026, 6, 15)), 100);
+    });
+
+    test('a finished year is compared with the whole year before', () {
+      add(OpType.expense, 10, DateTime(2023, 12, 31));
+      add(OpType.expense, 100, DateTime(2024, 1, 1));
+      add(OpType.expense, 1000, DateTime(2024, 12, 31));
+      expect(d.previousYearAmount(subject, OpType.expense, 2025, now: DateTime(2026, 6, 15)), 1100);
+    });
+
+    test('29 February is compared up to 28 February', () {
+      add(OpType.expense, 100, DateTime(2027, 2, 28));
+      add(OpType.expense, 1000, DateTime(2027, 3, 1));
+      expect(d.previousYearAmount(subject, OpType.expense, 2028, now: DateTime(2028, 2, 29)), 100);
+    });
+
+    test('with another first day the year ends in the next January', () {
+      d.settings.firstDayOfMonth = 15;
+      add(OpType.expense, 10, DateTime(2025, 1, 14));
+      add(OpType.expense, 100, DateTime(2025, 1, 15));
+      add(OpType.expense, 1000, DateTime(2026, 1, 5));
+      add(OpType.expense, 10000, DateTime(2026, 1, 6));
+      expect(d.previousYearAmount(subject, OpType.expense, 2026, now: DateTime(2027, 1, 5)), 1100);
+    });
+
+    test('a netted category on the other side is negative', () {
+      d.settings.netByCategory = true;
+      add(OpType.expense, 100, DateTime(2025, 3, 1));
+      add(OpType.income, 300, DateTime(2025, 3, 2));
+      expect(d.previousYearAmount(subject, OpType.expense, 2026, now: DateTime(2026, 6, 15)), -200);
+    });
+  });
+
   group('transfers in statistics', () {
     final now = DateTime(2026, 6, 15);
     final year = statYear(2026, 1);

@@ -86,8 +86,10 @@ Platform: Android app built with Flutter.
 * **Riepilogo**: the month or the year (Mese | Anno, `AppState.summaryByYear`) by top-level
   category for expenses and incomes (bar, percentage, amount) and by tag (amounts only: an
   operation can have several tags). A row opens the **detail page** (`StatsDetailScreen`):
-  for a category the total, share and monthly average (and, for a month, the difference from
-  it); for a tag its expense and income amounts and the net; then a line of the last
+  for a category the total, share and monthly average, plus the difference from that average for
+  a month, or from the year before for a year (`previousYearAmount`: the running year is compared
+  up to the same day; hidden when the category had nothing, or a balance on the other side, the
+  year before); for a tag its expense and income amounts and the net; then a line of the last
   12 months or of the year's months, subcategories (or, for a tag, categories) and operations.
   Its arrows move the same month / year.
 * **Report**: one year (`statYear`: the twelve month periods, so with a first day other than 1

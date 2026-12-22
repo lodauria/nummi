@@ -902,6 +902,12 @@ abstract class AppLocalizations {
   /// **'Compared with the average'**
   String get vsAverage;
 
+  /// No description provided for @vsLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with last year'**
+  String get vsLastYear;
+
   /// No description provided for @shareOfTotal.
   ///
   /// In en, this message translates to:

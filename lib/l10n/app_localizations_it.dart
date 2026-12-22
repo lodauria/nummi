@@ -474,6 +474,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vsAverage => 'Rispetto alla media';
 
   @override
+  String get vsLastYear => 'Rispetto all\'anno scorso';
+
+  @override
   String get shareOfTotal => 'Sul totale';
 
   @override
