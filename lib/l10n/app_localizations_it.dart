@@ -1312,6 +1312,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get excludeTransfers => 'Escludi i trasferimenti dalle statistiche';
 
   @override
+  String get netByCategory => 'Raggruppa spese e entrate per categoria';
+
+  @override
+  String get netByCategoryHint =>
+      'Riepilogo e Report mostrano ogni categoria una sola volta, con il suo saldo nel periodo';
+
+  @override
   String get titleFromCategory => 'Titolo = nome della categoria se vuoto';
 
   @override

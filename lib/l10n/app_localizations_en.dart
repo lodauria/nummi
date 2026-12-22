@@ -1307,6 +1307,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excludeTransfers => 'Exclude transfers from statistics';
 
   @override
+  String get netByCategory => 'Group expenses and incomes by category';
+
+  @override
+  String get netByCategoryHint =>
+      'Overview and Report show each category once, with its balance for the period';
+
+  @override
   String get titleFromCategory => 'Title = category name if empty';
 
   @override

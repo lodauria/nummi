@@ -380,6 +380,9 @@ class Settings {
   ThemeMode themeMode;
   int firstDayOfMonth; // "Primo giorno di mese", default 1
   bool excludeTransfersFromStats; // default on
+  /// Statistics show each main category once, as an expense or an income by its balance in the
+  /// period; off = its expenses and incomes are counted separately. Default on.
+  bool netByCategory;
   bool categoryFirstLine; // "Categoria in prima linea"
   bool hideTags;
   bool titleFromCategory; // default title = category name
@@ -395,6 +398,7 @@ class Settings {
     this.themeMode = ThemeMode.system,
     this.firstDayOfMonth = 1,
     this.excludeTransfersFromStats = true,
+    this.netByCategory = true,
     this.categoryFirstLine = false,
     this.hideTags = false,
     this.titleFromCategory = false,
@@ -409,6 +413,7 @@ class Settings {
         'theme': themeMode.name,
         'firstDay': firstDayOfMonth,
         'exclTransfers': excludeTransfersFromStats,
+        'netByCategory': netByCategory,
         'catFirst': categoryFirstLine,
         'hideTags': hideTags,
         'titleFromCat': titleFromCategory,
@@ -423,6 +428,7 @@ class Settings {
         themeMode: ThemeMode.values.byName(j['theme'] ?? 'system'),
         firstDayOfMonth: j['firstDay'] ?? 1,
         excludeTransfersFromStats: j['exclTransfers'] ?? true,
+        netByCategory: j['netByCategory'] ?? true,
         categoryFirstLine: j['catFirst'] ?? false,
         hideTags: j['hideTags'] ?? false,
         titleFromCategory: j['titleFromCat'] ?? false,
@@ -633,9 +639,26 @@ class Data {
   int currentBalance() => accounts.where((a) => a.included).fold(0, (s, a) => s + accountBalance(a.id));
 
 
-  /// (income, expense) in a period, statistics rules.
+  /// Income − expense per top-level category in a period.
+  Map<int?, int> _categoryNets(Period p, DateTime? now) {
+    final map = <int?, int>{};
+    for (final o in statOps(now: now)) {
+      if (!p.contains(o.date)) continue;
+      final k = rootCategory(o.category);
+      map[k] = (map[k] ?? 0) + o.signed;
+    }
+    return map;
+  }
+
+  /// (income, expense) in a period, statistics rules: the sums of [byCategory].
   (int, int) totals(Period p, {DateTime? now}) {
     var inc = 0, exp = 0;
+    if (settings.netByCategory) {
+      for (final net in _categoryNets(p, now).values) {
+        net > 0 ? inc += net : exp -= net;
+      }
+      return (inc, exp);
+    }
     for (final o in statOps(now: now)) {
       if (p.contains(o.date)) {
         if (o.type == OpType.income) inc += o.amountCents; else exp += o.amountCents;
@@ -644,13 +667,21 @@ class Data {
     return (inc, exp);
   }
 
-  /// Amount per top-level category in a period for one type, largest first.
+  /// Amount per top-level category in a period for one type, largest first. With
+  /// [Settings.netByCategory] a category is only on the side of its balance, or on none at zero.
   List<(int?, int)> byCategory(Period p, OpType type, {DateTime? now}) {
     final map = <int?, int>{};
-    for (final o in statOps(now: now)) {
-      if (o.type == type && p.contains(o.date)) {
-        final k = rootCategory(o.category);
-        map[k] = (map[k] ?? 0) + o.amountCents;
+    if (settings.netByCategory) {
+      _categoryNets(p, now).forEach((k, net) {
+        final amount = type == OpType.income ? net : -net;
+        if (amount > 0) map[k] = amount;
+      });
+    } else {
+      for (final o in statOps(now: now)) {
+        if (o.type == type && p.contains(o.date)) {
+          final k = rootCategory(o.category);
+          map[k] = (map[k] ?? 0) + o.amountCents;
+        }
       }
     }
     final list = map.entries.map((e) => (e.key, e.value)).toList()..sort((a, b) => b.$2.compareTo(a.$2));

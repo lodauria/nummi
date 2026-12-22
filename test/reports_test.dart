@@ -122,6 +122,31 @@ void main() {
     expect(find.text('Uno'), findsNothing);
   });
 
+  testWidgets('netted category: listed once, detail with both types and the opposite subcategory', (tester) async {
+    tallView(tester);
+    final s = stateWithDefaults();
+    final d = s.data;
+    final y = today().year - 1;
+    final main = d.children(null).first;
+    final sub = d.children(main.id).first;
+    final acc = d.accounts[0].id;
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 5000, category: main.id, title: 'Uno', date: DateTime(y, 3, 5), account: acc));
+    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 1000, category: sub.id, title: 'Due', date: DateTime(y, 3, 6), account: acc));
+    s.showMonth(DateTime(y, 3, 10));
+
+    await tester.pumpWidget(app(Scaffold(body: ListenableBuilder(listenable: s, builder: (_, _) => OverviewTab(state: s)))));
+    expect(find.text(main.name), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+
+    await tester.tap(find.text(main.name));
+    await tester.pumpAndSettle();
+    expect(find.text('40,00 €'), findsWidgets);
+    expect(find.text('Uno'), findsOneWidget);
+    expect(find.text('Due'), findsOneWidget);
+    // the subcategory's row, the operation and its day header
+    expect(find.text('+10,00 €'), findsNWidgets(3));
+  });
+
   testWidgets('Riepilogo: month or year, percentages, tags, tap opens the detail', (tester) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1.0;

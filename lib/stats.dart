@@ -32,7 +32,8 @@ List<Period> last12Months(Period last, int firstDay) {
 }
 
 /// What a detail page is about: a category (null = uncategorized) for one type, or a tag
-/// (both types).
+/// (both types). With [Settings.netByCategory] a category counts both types too, and [type] is
+/// only the side it was opened from.
 class StatSubject {
   final int? category;
   final String? tag;
@@ -45,11 +46,22 @@ class StatSubject {
 }
 
 extension DataStats on Data {
+  /// Whether the incomes and expenses of [s] are netted.
+  bool isNetted(StatSubject s) => !s.isTag && settings.netByCategory;
+
+  /// The side a category is on in [p]: when netted, the one of its balance there ([s]'s own
+  /// type at zero).
+  OpType subjectSide(StatSubject s, Period p, {DateTime? now}) {
+    if (!isNetted(s)) return s.type!;
+    final (inc, exp) = subjectTotals(s, p, now: now);
+    return inc > exp ? OpType.income : (inc < exp ? OpType.expense : s.type!);
+  }
+
   /// Whether [o] belongs to [s]. A main category includes its subcategories; uncategorized
   /// includes operations whose category was deleted, as [Data.byCategory] does.
   bool matches(StatSubject s, Operation o) {
     if (s.isTag) return o.tags.contains(s.tag);
-    if (o.type != s.type) return false;
+    if (!isNetted(s) && o.type != s.type) return false;
     if (s.category == null) return rootCategory(o.category) == null;
     final c = category(s.category);
     if (c != null && c.parent == null) return rootCategory(o.category) == s.category;
@@ -76,9 +88,11 @@ extension DataStats on Data {
     return (inc, exp);
   }
 
-  /// The amount of [s] of one [type] in each of [months].
+  /// The amount of [s] of one [type] in each of [months]. When netted, it is negative in the
+  /// months whose balance is on the other side.
   List<int> monthlyAmounts(StatSubject s, OpType type, List<Period> months, {DateTime? now}) => [
-        for (final p in months) _subjectOps(s, p, now).where((o) => o.type == type).fold(0, (a, o) => a + o.amountCents),
+        for (final p in months)
+          _subjectOps(s, p, now).fold(0, (a, o) => o.type == type ? a + o.amountCents : (isNetted(s) ? a - o.amountCents : a)),
       ];
 
   /// Average of [amounts] (one per month of [months]) over the months that end on or after the
@@ -109,13 +123,16 @@ extension DataStats on Data {
 
   /// Amount per category of [s]'s operations of one [type] in [p], largest first: by exact
   /// category for a category (its subcategories and itself), by main category for a tag.
+  /// When netted, a category on the other side has a negative amount and zeros are left out.
   List<(int?, int)> subjectBreakdown(StatSubject s, OpType type, Period p, {DateTime? now}) {
+    final netted = isNetted(s);
     final map = <int?, int>{};
     for (final o in _subjectOps(s, p, now)) {
-      if (o.type != type) continue;
+      if (!netted && o.type != type) continue;
       final k = s.isTag ? rootCategory(o.category) : o.category;
-      map[k] = (map[k] ?? 0) + o.amountCents;
+      map[k] = (map[k] ?? 0) + (o.type == type ? o.amountCents : -o.amountCents);
     }
+    if (netted) map.removeWhere((_, v) => v == 0);
     return map.entries.map((e) => (e.key, e.value)).toList()..sort((a, b) => b.$2.compareTo(a.$2));
   }
 

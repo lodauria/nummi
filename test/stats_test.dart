@@ -47,6 +47,7 @@ void main() {
     setUp(() {
       d = Data.withDefaults();
       d.settings.firstDayOfMonth = 1;
+      d.settings.netByCategory = false;
       final acc = d.accounts[0].id;
       main = d.children(null).first.id;
       sub = d.children(main).first.id;
@@ -128,10 +129,92 @@ void main() {
     });
 
     test('counted when the setting is off', () {
-      final d = build()..settings.excludeTransfersFromStats = false;
+      final d = build()
+        ..settings.excludeTransfersFromStats = false
+        ..settings.netByCategory = false;
       final tr = d.special(SpecialCat.transfer)!.id;
       expect(d.subjectTotals(StatSubject.category(tr, OpType.expense), year, now: now), (0, 700));
       expect(d.totals(year, now: now), (700, 800));
+    });
+
+    test('the two legs cancel out when categories are netted', () {
+      final d = build()..settings.excludeTransfersFromStats = false;
+      expect(d.totals(year, now: now), (0, 100));
+    });
+  });
+
+  group('expenses and incomes netted by category', () {
+    late Data d;
+    late int sport, gym, work;
+    final now = DateTime(2026, 6, 15);
+    final year = statYear(2026, 1);
+    Period month(int m) => monthPeriod(DateTime(2026, m, 1), 1);
+
+    setUp(() {
+      d = Data.withDefaults();
+      d.settings.firstDayOfMonth = 1;
+      sport = d.children(null).first.id;
+      gym = d.children(sport).first.id;
+      work = d.children(null)[1].id;
+      void add(OpType t, int cents, int? cat, DateTime date) =>
+          d.operations.add(Operation(id: d.newId(), type: t, amountCents: cents, category: cat, tags: ['x'], date: date, account: d.accounts[0].id));
+      add(OpType.expense, 5000, sport, DateTime(2026, 3, 5));
+      add(OpType.income, 1000, gym, DateTime(2026, 3, 6));
+      add(OpType.income, 9000, work, DateTime(2026, 3, 7));
+      add(OpType.income, 700, sport, DateTime(2026, 4, 1));
+      add(OpType.expense, 300, null, DateTime(2026, 5, 1));
+      add(OpType.income, 300, null, DateTime(2026, 5, 2));
+    });
+
+    test('on by default, also for data saved without the setting, and saved', () {
+      expect(Settings().netByCategory, isTrue);
+      expect(Settings.fromJson({}).netByCategory, isTrue);
+      expect(Settings.fromJson((Settings()..netByCategory = false).toJson()).netByCategory, isFalse);
+    });
+
+    test('a category is listed once, on the side of its balance', () {
+      expect(d.byCategory(month(3), OpType.expense, now: now), [(sport, 4000)]);
+      expect(d.byCategory(month(3), OpType.income, now: now), [(work, 9000)]);
+      expect(d.totals(month(3), now: now), (9000, 4000));
+    });
+
+    test('each period is netted on its own', () {
+      expect(d.byCategory(month(4), OpType.income, now: now), [(sport, 700)]);
+      expect(d.byCategory(year, OpType.expense, now: now), [(sport, 3300)]);
+      expect(d.totals(year, now: now), (9000, 3300));
+    });
+
+    test('a zero balance is not listed', () {
+      expect(d.byCategory(month(5), OpType.expense, now: now), isEmpty);
+      expect(d.byCategory(month(5), OpType.income, now: now), isEmpty);
+      expect(d.totals(month(5), now: now), (0, 0));
+    });
+
+    test('off: both sides are listed and the net is the same', () {
+      final (i, e) = d.totals(year, now: now);
+      final acc = d.accumulatedNet(yearMonths(2026, 1, now), now: now);
+      d.settings.netByCategory = false;
+      final (i2, e2) = d.totals(year, now: now);
+      expect((i2, e2), (11000, 5300));
+      expect(i2 - e2, i - e);
+      expect(d.accumulatedNet(yearMonths(2026, 1, now), now: now), acc);
+      expect(d.byCategory(month(3), OpType.income, now: now), [(work, 9000), (sport, 1000)]);
+    });
+
+    test('detail: side, operations of both types, signed months and breakdown', () {
+      const e = OpType.expense;
+      final s = StatSubject.category(sport, e);
+      expect(d.subjectSide(s, month(3), now: now), e);
+      expect(d.subjectSide(s, month(4), now: now), OpType.income);
+      expect(d.subjectSide(s, month(5), now: now), e);
+      expect(d.subjectOps(s, month(3), now: now).length, 2);
+      expect(d.monthlyAmounts(s, e, yearMonths(2026, 1, now), now: now), [0, 0, 4000, -700, 0, 0]);
+      expect(d.subjectBreakdown(s, e, month(3), now: now), [(sport, 5000), (gym, -1000)]);
+    });
+
+    test('tags keep both amounts', () {
+      expect(d.tagTotals(month(3), now: now), [('x', 10000, 5000)]);
+      expect(d.subjectBreakdown(const StatSubject.tag('x'), OpType.income, month(3), now: now), [(work, 9000), (sport, 1000)]);
     });
   });
 

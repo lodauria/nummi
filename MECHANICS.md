@@ -48,6 +48,15 @@ Platform: Android app built with Flutter.
   it, the period began last month (`monthPeriod`). Riepilogo Anno and Report use the year's
   twelve month periods (`statYear`; with first day 1 it is the calendar year).
 * **Exclude transfers from statistics**: default **true** (`Data.statOps`).
+* **Group expenses and incomes by category** (`Settings.netByCategory`, default **true**): in
+  Riepilogo and Report each main category (subcategories included; "Senza categoria" counts as
+  one) is listed once, with income − expense of the period shown: among the expenses if negative,
+  the incomes if positive, nowhere at zero. The income and expense totals are the sums of these
+  balances; the net never changes. Each period is netted on its own, so a year's incomes can
+  differ from the sum of its months'. The detail page lists the operations of both types and uses
+  balances for total, average, trend and subcategories; a subcategory on the other side keeps its
+  own sign, without a percentage. Tags always keep the two amounts apart. Transfers, when not
+  excluded, cancel out between included accounts. Off: expenses and incomes are counted separately.
 * **Recurring** (`Frequency`, 11 values): every day, week, 2 weeks, 3 weeks, month, 2, 3, 4,
   6 months, year, 2 years; optional end date only. Due occurrences are booked at unlock / resume
   (`materializeRecurring`); month steps keep the start day, clamped to the month end.
@@ -86,7 +95,7 @@ Platform: Android app built with Flutter.
   (line, dashed zero) and one card per month (income, expense, net, expense pie). Tapping the
   year or a month shows it in Riepilogo. Statistics: `lib/stats.dart`.
 * **Settings defaults**: simple date format on, first month day 1, category in first line off,
-  hide tags off, exclude transfers on, default title = category **off**, title required off,
+  hide tags off, exclude transfers on, group by category on, default title = category **off**, title required off,
   planned months 12, automatic backups off (10 kept).
 * **CSV export**: UTF-8, first line = header in the app language (Italian:
   `Data di operazione;Tipo;Titolo;Importo;Nota;Nome di categoria;Nome di categoria;Nome di conto;Etichette`),

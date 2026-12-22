@@ -857,6 +857,8 @@
   "categoryFirstLine": "Category on the first line",
   "hideTags": "Hide tags",
   "excludeTransfers": "Exclude transfers from statistics",
+  "netByCategory": "Group expenses and incomes by category",
+  "netByCategoryHint": "Overview and Report show each category once, with its balance for the period",
   "titleFromCategory": "Title = category name if empty",
   "titleRequired": "Title required",
   "monthsAhead": "Months ahead to show",

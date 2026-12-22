@@ -33,7 +33,7 @@ class StatsDetailScreen extends StatelessWidget {
     final p = byYear ? s.year : s.month;
     final months = byYear ? yearMonths(s.shownYear, fd, today()) : last12Months(p, fd);
     final labels = byYear ? monthsShort : [for (final m in months) monthsShort[m.start.month - 1]];
-    final types = subject.isTag ? const [OpType.expense, OpType.income] : [subject.type!];
+    final types = subject.isTag ? const [OpType.expense, OpType.income] : [d.subjectSide(subject, p)];
     final amounts = {for (final t in types) t: d.monthlyAmounts(subject, t, months)};
     final lines = [for (final t in types) if (!subject.isTag || amounts[t]!.any((v) => v > 0)) t];
     final (inc, exp) = d.subjectTotals(subject, p);
@@ -50,10 +50,14 @@ class StatsDetailScreen extends StatelessWidget {
     final header = <Widget>[];
     int? average;
     if (!subject.isTag) {
-      final t = subject.type!;
-      final total = t == OpType.income ? inc : exp;
+      final t = types.single;
+      final total = d.isNetted(subject) ? (inc - exp).abs() : (t == OpType.income ? inc : exp);
       final (ti, te) = d.totals(p);
       final typeTotal = t == OpType.income ? ti : te;
+      // A netted subcategory can outweigh, or be on the other side of, its main category, whose
+      // balance is what the period's total counts: then it has no share of it.
+      final root = StatSubject.category(d.rootCategory(subject.category), t);
+      final hasShare = typeTotal > 0 && total <= typeTotal && d.subjectSide(root, p) == t;
       final avg = d.monthlyAverage(amounts[t]!, months);
       average = avg;
       header.addAll([
@@ -63,8 +67,8 @@ class StatsDetailScreen extends StatelessWidget {
           Expanded(child: Text(fmtMoney(total, cur), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: amountColor(t)))),
         ]),
         const SizedBox(height: 8),
-        if (typeTotal > 0) kv(l.shareOfTotal, Text(fmtPercent(total / typeTotal * 100), style: bold)),
-        kv(l.monthlyAverage, Text(fmtMoney(avg, cur), style: bold)),
+        if (hasShare) kv(l.shareOfTotal, Text(fmtPercent(total / typeTotal * 100), style: bold)),
+        kv(l.monthlyAverage, sideAmountText(avg, t, cur)),
         if (!byYear && avg > 0)
           kv(l.vsAverage, () {
             final diff = (total - avg) / avg * 100;
@@ -83,7 +87,8 @@ class StatsDetailScreen extends StatelessWidget {
 
     Widget breakdown(OpType t, String title) {
       final rows = d.subjectBreakdown(subject, t, p);
-      final total = rows.fold<int>(0, (a, e) => a + e.$2);
+      // rows on the other side (negative) are not part of the shares
+      final total = rows.fold<int>(0, (a, e) => e.$2 > 0 ? a + e.$2 : a);
       return Card(
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -94,6 +99,7 @@ class StatsDetailScreen extends StatelessWidget {
               name: d.categoryName(cat),
               color: Color(d.categoryColor(cat)),
               amount: amount,
+              side: t,
               total: total,
               currency: cur,
               // the main category's own row has nothing more to show
@@ -107,8 +113,8 @@ class StatsDetailScreen extends StatelessWidget {
     final breakdowns = <Widget>[];
     final c = d.category(subject.category);
     if (!subject.isTag && c != null && c.parent == null) {
-      if (d.subjectBreakdown(subject, subject.type!, p).any((r) => r.$1 != subject.category)) {
-        breakdowns.add(breakdown(subject.type!, l.subcategories));
+      if (d.subjectBreakdown(subject, types.single, p).any((r) => r.$1 != subject.category)) {
+        breakdowns.add(breakdown(types.single, l.subcategories));
       }
     } else if (subject.isTag) {
       for (final t in types) {
@@ -147,7 +153,10 @@ class StatsDetailScreen extends StatelessWidget {
                 xLabels: labels,
                 slots: 12,
                 highlight: byYear ? null : months.length - 1,
-                reference: !byYear && average != null && average > 0 ? average : null,
+                // the average, or zero when a netted category has months on the other side
+                reference: !byYear && average != null && average > 0
+                    ? average
+                    : (lines.any((t) => amounts[t]!.any((v) => v < 0)) ? 0 : null),
                 currency: cur,
               ),
             ]),

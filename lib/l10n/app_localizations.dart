@@ -2306,6 +2306,18 @@ abstract class AppLocalizations {
   /// **'Exclude transfers from statistics'**
   String get excludeTransfers;
 
+  /// No description provided for @netByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Group expenses and incomes by category'**
+  String get netByCategory;
+
+  /// No description provided for @netByCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview and Report show each category once, with its balance for the period'**
+  String get netByCategoryHint;
+
   /// No description provided for @titleFromCategory.
   ///
   /// In en, this message translates to:

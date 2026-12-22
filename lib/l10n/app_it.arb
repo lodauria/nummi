@@ -368,6 +368,8 @@
   "categoryFirstLine": "Categoria in prima riga",
   "hideTags": "Nascondi le etichette",
   "excludeTransfers": "Escludi i trasferimenti dalle statistiche",
+  "netByCategory": "Raggruppa spese e entrate per categoria",
+  "netByCategoryHint": "Riepilogo e Report mostrano ogni categoria una sola volta, con il suo saldo nel periodo",
   "titleFromCategory": "Titolo = nome della categoria se vuoto",
   "titleRequired": "Titolo obbligatorio",
   "monthsAhead": "Mesi in avanti da mostrare",

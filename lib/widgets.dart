@@ -98,6 +98,14 @@ class EmptyState extends StatelessWidget {
 
 String signedMoney(int cents, String cur) => '${cents > 0 ? '+' : ''}${fmtMoney(cents, cur)}';
 
+/// An amount on the [side] of the statistics; a negative one is on the other side and is shown
+/// with its real sign and colour (an income among expenses: green, "+").
+Text sideAmountText(int cents, OpType side, String cur) {
+  if (cents >= 0) return Text(fmtMoney(cents, cur), style: const TextStyle(fontWeight: FontWeight.w600));
+  final other = side == OpType.income ? OpType.expense : OpType.income;
+  return Text(signedMoney(side == OpType.income ? cents : -cents, cur), style: TextStyle(fontWeight: FontWeight.w600, color: amountColor(other)));
+}
+
 Color amountColor(OpType t) => t == OpType.income ? incomeColor : expenseColor;
 
 Widget amountText(Operation o, String cur, {double size = 15, bool transfer = false}) => Text(
@@ -369,12 +377,14 @@ class StatRow extends StatelessWidget {
   final Widget leading;
   final String name;
   final Color color;
+  /// Negative when the row is on the opposite side of [side]: then it has no bar or percentage.
   final int amount;
+  final OpType side;
   /// The bar and the percentage are [amount] / [total].
   final int total;
   final String currency;
   final VoidCallback? onTap;
-  const StatRow({super.key, required this.leading, required this.name, required this.color, required this.amount, required this.total, required this.currency, this.onTap});
+  const StatRow({super.key, required this.leading, required this.name, required this.color, required this.amount, required this.side, required this.total, required this.currency, this.onTap});
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -385,9 +395,9 @@ class StatRow extends StatelessWidget {
       title: Row(children: [
         Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
         const SizedBox(width: 8),
-        Text(fmtMoney(amount, currency), style: const TextStyle(fontWeight: FontWeight.w600)),
+        sideAmountText(amount, side, currency),
       ]),
-      subtitle: Row(children: [
+      subtitle: amount < 0 ? null : Row(children: [
         Expanded(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(4),

@@ -484,6 +484,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           st.excludeTransfersFromStats = v;
           save();
         }),
+        SwitchListTile(secondary: const Icon(Icons.merge_type), title: Text(l.netByCategory), subtitle: Text(l.netByCategoryHint), value: st.netByCategory, onChanged: (v) {
+          st.netByCategory = v;
+          save();
+        }),
         header(l.newOperation),
         SwitchListTile(secondary: const Icon(Icons.title), title: Text(l.titleFromCategory), value: st.titleFromCategory, onChanged: (v) {
           st.titleFromCategory = v;

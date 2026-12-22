@@ -87,6 +87,7 @@ class OverviewTab extends StatelessWidget {
               name: d.categoryName(cat),
               color: Color(d.categoryColor(cat)),
               amount: amount,
+              side: type,
               total: total,
               currency: cur,
               onTap: () => openStatsDetail(context, s, StatSubject.category(cat, type)),
