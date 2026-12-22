@@ -41,9 +41,6 @@ def draw_mark(dr, ox, oy, size, ring, letter, hole):
 res = os.path.join(app, 'android/app/src/main/res')
 for dpi, px in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
     render_icon(px).save(os.path.join(res, f'mipmap-{dpi}', 'ic_launcher.png'), optimize=True)
-# Windows icon
-big = render_icon(256)
-big.save(os.path.join(app, 'windows/runner/resources/app_icon.ico'), sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
 # Branding sources
 b = os.path.join(app, 'branding'); os.makedirs(b, exist_ok=True)
 render_icon(512, square=False).save(os.path.join(b, 'nummi-icon-512.png'), optimize=True)

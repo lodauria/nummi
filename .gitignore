@@ -50,6 +50,10 @@ app.*.map.json
 # Test screenshots (not needed to build)
 /shots/
 
+# Development plans and design specs: local working notes
+/docs/superpowers/
+/.superpowers/
+
 # Kotlin compiler cache
 /android/.kotlin/
 

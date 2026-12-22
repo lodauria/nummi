@@ -16,4 +16,4 @@ Colours and geometry measured on the brand board (`Nummi logo.pdf`).
 Files: `nummi-mark.svg`, `nummi-mark-dark.svg`, `nummi-icon.svg`, `nummi-icon-512.png` (store icon).
 In the app the logo is drawn in code (`lib/brand.dart`); the Android launcher icon is the vector
 `android/app/src/main/res/drawable/ic_launcher_foreground.xml`. `make_icons.py` regenerates the
-PNG launcher icons for old Android versions, the Windows icon and these files.
+PNG launcher icons for old Android versions and these files.
