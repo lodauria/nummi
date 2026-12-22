@@ -24,7 +24,7 @@ CAPTIONS = {
         '2_calculator': 'Add an expense in seconds,\nwith the calculator',
         '3_overview_year': 'See where your money goes,\nmonth by month and by year',
         '4_category': 'Every category in detail',
-        '5_reports': 'Your savings over the year\nat a glance',
+        '5_reports': 'What comes in, what goes out,\nwhat you save',
         '6_pin': 'Encrypted on your phone.\nNo account, no ads.',
     },
     'it': {
@@ -32,7 +32,7 @@ CAPTIONS = {
         '2_calculator': 'Una spesa in pochi secondi,\ncon la calcolatrice',
         '3_overview_year': 'Dove vanno i tuoi soldi,\nmese per mese e anno per anno',
         '4_category': 'Ogni categoria nel dettaglio',
-        '5_reports': 'Il risparmio dell\'anno\na colpo d\'occhio',
+        '5_reports': 'Quanto entra, quanto esce,\nquanto risparmi',
         '6_pin': 'Cifrati sul tuo telefono.\nNiente account, niente pubblicità.',
     },
 }

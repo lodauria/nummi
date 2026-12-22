@@ -14,12 +14,13 @@
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3FD0A7">
   <img alt="Built with Flutter" src="https://img.shields.io/badge/built%20with-Flutter-02569B">
   <img alt="English and Italian" src="https://img.shields.io/badge/languages-EN%20%7C%20IT-F3C14E">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-B8860B"></a>
 </p>
 
 <p align="center">
   <img src="docs/screenshots/home.png" alt="Operations list" width="200">&nbsp;
   <img src="docs/screenshots/overview.png" alt="Monthly overview by category" width="200">&nbsp;
-  <img src="docs/screenshots/summary.png" alt="Yearly summary" width="200">
+  <img src="docs/screenshots/reports.png" alt="Yearly report with the cash flow by category" width="200">
 </p>
 
 ## Why Nummi
@@ -37,8 +38,8 @@ behind a PIN or your fingerprint.
   choose which ones count in your totals.
 - **Recurring and planned.** Rent, salary, subscriptions: set them once and they are booked when
   due. See what is planned up to the end of the month.
-- **Reports.** Month and year summary by category and tag, per-category trends, savings
-  over the year.
+- **Reports.** Month and year overview by category and tag, cash flow from income to expenses and
+  savings, trends over the last 12 months, comparison with the average and with the year before.
 - **Your data, your way.** Encrypted backups to a file or to your own Google Drive, plus CSV import
   and export for spreadsheets.
 - **Comfortable.** Light and dark theme, English and Italian, amounts in your currency formatted
@@ -47,7 +48,7 @@ behind a PIN or your fingerprint.
 
 <p align="center">
   <img src="docs/screenshots/calc.png" alt="New operation with the built-in calculator" width="200">&nbsp;
-  <img src="docs/screenshots/reports.png" alt="Charts" width="200">&nbsp;
+  <img src="docs/screenshots/trends.png" alt="Expenses by category over the last 12 months" width="200">&nbsp;
   <img src="docs/screenshots/drawer.png" alt="Side menu" width="200">
 </p>
 
@@ -101,4 +102,12 @@ More details, including how releases are published, are in
 - [`MECHANICS.md`](MECHANICS.md): rules, data model, formulas and security model.
 - [`docs/development.md`](docs/development.md): building, testing, signing and releasing.
 - [`docs/google-drive-setup.md`](docs/google-drive-setup.md): Google Cloud setup for the Drive backup.
+- [`store/`](store/): Google Play texts, graphics and declarations.
 - [`branding/`](branding/): logo, icon and brand colours.
+
+## License
+
+Copyright © 2026 Lorenzo D'Auria. Nummi is free software, released under the
+[GNU General Public License, version 3](LICENSE): you can use, study, change and share it, as long
+as you keep the copyright notices and release your modified versions under the same license.
+The Outfit font has its own license, the [SIL Open Font License](assets/fonts/Outfit-OFL.txt).

@@ -19,8 +19,10 @@ RICORRENTI E PROGRAMMATE
 
 RIEPILOGHI E REPORT
 • Mese e anno per categoria e per etichetta
-• Dettaglio di ogni categoria: media mensile, andamento degli ultimi 12 mesi, sottocategorie
-• Report annuale con entrate, uscite e risparmio accumulato mese per mese
+• Dettaglio di ogni categoria: media mensile, andamento degli ultimi 12 mesi, confronto con l'anno prima, sottocategorie
+• Grafici del mese o dell'anno: entrate e spese a confronto, da dove arrivano i soldi e dove vanno, quanto risparmi
+• Spese per categoria negli ultimi 12 mesi, e quanto ognuna si scosta dalla sua media
+• Un solo filtro per operazioni, riepilogo e report
 
 I TUOI DATI, COME VUOI TU
 • Backup cifrati su file o sul tuo Google Drive, anche automatici
@@ -40,4 +42,4 @@ COMODA
 • Italiano e inglese, importi nel formato della tua lingua
 • Provala prima con dati di esempio, poi inizia sul serio
 
-Nummi è open source: https://github.com/lodauria/nummi
+Nummi è open source (GPL-3.0): https://github.com/lodauria/nummi

@@ -8,7 +8,7 @@
 import 'package:flutter/material.dart';
 
 /// Version shown in "Informazioni"; must match `version:` in pubspec.yaml (a test checks it).
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 
 abstract final class Brand {
   // Light background (main logo)

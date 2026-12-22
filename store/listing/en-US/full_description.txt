@@ -19,8 +19,10 @@ RECURRING AND PLANNED
 
 SUMMARIES AND REPORTS
 • Month and year overview by category and by tag
-• Details for each category: monthly average, trend over the last 12 months, subcategories
-• Yearly report with income, expenses and the savings built up month by month
+• Details for each category: monthly average, trend over the last 12 months, comparison with the year before, subcategories
+• Charts for the month or the year: income against expenses, where the money comes from and where it goes, how much you save
+• Expenses by category over the last 12 months, and how far each one is from its average
+• One filter for operations, overview and reports
 
 YOUR DATA, YOUR WAY
 • Encrypted backups to a file or to your own Google Drive, automatic if you want
@@ -40,4 +42,4 @@ COMFORTABLE
 • English and Italian, amounts formatted for your language
 • Try it with sample data first, then start for real
 
-Nummi is open source: https://github.com/lodauria/nummi
+Nummi is open source (GPL-3.0): https://github.com/lodauria/nummi

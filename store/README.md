@@ -8,6 +8,7 @@ are given in English with the Italian console labels in brackets.
 | `listing/<lang>/title.txt` | App name (max 30 characters) |
 | `listing/<lang>/short_description.txt` | Short description (max 80) |
 | `listing/<lang>/full_description.txt` | Full description (max 4000) |
+| `listing/<lang>/release_notes.txt` | What's new in the current version (max 500), also used for the GitHub release |
 | `graphics/icon-512.png` | Store icon, 512 × 512, full square (Play rounds the corners) |
 | `graphics/feature-graphic-<lang>.png` | Feature graphic, 1024 × 500 |
 | `screenshots/<lang>/01…06.png` | Phone screenshots, 1080 × 1920, with captions |
@@ -20,7 +21,8 @@ are given in English with the Italian console labels in brackets.
 The screenshots are emulator captures of a **debug** build (release builds block captures) in
 demo mode ("Try with sample data"), with the status bar in demo mode
 (`adb shell settings put global sysui_demo_allowed 1`, then `am broadcast -a com.android.systemui.demo`
-with `clock -e hhmm 0941`, a full battery and no notifications). Capture with
+with `clock -e hhmm 0941`, a full battery, Wi-Fi with `-e fully true`, no mobile network and no
+notifications). Capture with
 `adb -s emulator-5554 emu screenrecord screenshot <dir>` (`adb screencap` is black with Impeller).
 For Italian, reset the app and run `adb shell cmd locale set-app-locales it.nummi.app --locales it-IT`.
 
@@ -78,4 +80,4 @@ the `it-IT` files. Tablet and Chromebook screenshots are optional and not provid
 
 * Countries: all, or at least Italy and the English-speaking ones.
 * Update `README.md`, which still says that Nummi is not on Google Play.
-* Release notes for each version, in both languages, in the Play Console release.
+* Release notes: rewrite `release_notes.txt` for each version and paste both languages in the release.
