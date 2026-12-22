@@ -136,6 +136,32 @@ void main() {
       expect(find.text('Scostamento dalla media'), findsNothing);
     });
 
+    testWidgets('Cronologia lists the operations without a summary', (tester) async {
+      final date = today().subtract(const Duration(days: 1));
+      add(OpType.expense, 1234, food, date, title: 'Ieri');
+      await pump(tester, () => HistoryScreen(state: s));
+      expect(find.text('Ieri'), findsOneWidget);
+      expect(find.byType(Card), findsNothing);
+    });
+
+    testWidgets('Senza categoria only lists the operations', (tester) async {
+      add(OpType.expense, 1234, null, DateTime(y, 3, 8), title: 'Mistero');
+      await pump(tester, () => SimpleOpsScreen(state: s, kind: OpsList.uncategorized));
+      expect(find.text('Mistero'), findsOneWidget);
+      expect(find.textContaining('senza categoria'), findsNothing);
+    });
+
+    testWidgets('Operazioni programmate shows the totals in a card', (tester) async {
+      final date = today().add(const Duration(days: 1));
+      add(OpType.income, 5000, food, date);
+      add(OpType.expense, 1200, food, date);
+      await pump(tester, () => SimpleOpsScreen(state: s, kind: OpsList.planned));
+      final card = find.byType(Card);
+      for (final text in ['Prossimi 12 mesi', '50,00 €', '12,00 €', '+38,00 €']) {
+        expect(find.descendant(of: card, matching: find.text(text)), findsOneWidget);
+      }
+    });
+
     testWidgets('the detail page follows the filter', (tester) async {
       s.homeFilter.incomes = false;
       await pump(tester, () => StatsDetailScreen(state: s, subject: StatSubject.category(food, OpType.expense)));

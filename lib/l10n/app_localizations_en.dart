@@ -1075,23 +1075,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allCategorized => 'All operations have a category.';
 
   @override
-  String plannedSummary(int months, String income, String expenses) {
+  String plannedHorizon(int months) {
     String _temp0 = intl.Intl.pluralLogic(
       months,
       locale: localeName,
       other: 'Next $months months',
       one: 'Next month',
-    );
-    return '$_temp0 · income $income · expenses $expenses';
-  }
-
-  @override
-  String uncategorizedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count uncategorized operations',
-      one: '1 uncategorized operation',
     );
     return '$_temp0';
   }
@@ -1101,37 +1090,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyFilter => 'History – filter';
-
-  @override
-  String periodLabel(String from, String to) {
-    return 'Period: $from $to';
-  }
-
-  @override
-  String get periodFromStart => 'from the start';
-
-  @override
-  String periodFromDate(String date) {
-    return 'from $date';
-  }
-
-  @override
-  String get periodToToday => 'to today';
-
-  @override
-  String periodToDate(String date) {
-    return 'to $date';
-  }
-
-  @override
-  String categoryLabel(String name) {
-    return 'Category: $name';
-  }
-
-  @override
-  String accountLabel(String name) {
-    return 'Account: $name';
-  }
 
   @override
   String get textFilter => 'Text (title, note, category)';

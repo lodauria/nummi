@@ -213,6 +213,33 @@ List<Widget> groupedOps(BuildContext context, Data d, List<Operation> ops, {void
   return out;
 }
 
+/// Income, expenses and their balance side by side, each with its icon.
+class TotalsRow extends StatelessWidget {
+  final int income;
+  final int expenses;
+  final String currency;
+  const TotalsRow({super.key, required this.income, required this.expenses, required this.currency});
+
+  Widget _figure(IconData icon, String label, String value, Color c) => Expanded(
+        child: Column(children: [
+          Icon(icon, color: c, size: 20),
+          Text(label, style: const TextStyle(fontSize: 12)),
+          FittedBox(child: Text(value, style: TextStyle(fontWeight: FontWeight.w700, color: c))),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final net = income - expenses;
+    return Row(children: [
+      _figure(Icons.arrow_upward, l.incomes, fmtMoney(income, currency), incomeColor),
+      _figure(Icons.arrow_downward, l.expenses, fmtMoney(expenses, currency), expenseColor),
+      _figure(Icons.functions, l.balance, signedMoney(net, currency), net > 0 ? incomeColor : (net < 0 ? expenseColor : accentOf(context))),
+    ]);
+  }
+}
+
 /// "Filtro attivo" with a button that clears the shared filter; nothing when it is off.
 class FilterBanner extends StatelessWidget {
   final AppState state;

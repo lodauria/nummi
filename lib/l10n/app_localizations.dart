@@ -1952,17 +1952,11 @@ abstract class AppLocalizations {
   /// **'All operations have a category.'**
   String get allCategorized;
 
-  /// No description provided for @plannedSummary.
+  /// No description provided for @plannedHorizon.
   ///
   /// In en, this message translates to:
-  /// **'{months, plural, =1{Next month} other{Next {months} months}} · income {income} · expenses {expenses}'**
-  String plannedSummary(int months, String income, String expenses);
-
-  /// No description provided for @uncategorizedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 uncategorized operation} other{{count} uncategorized operations}}'**
-  String uncategorizedCount(int count);
+  /// **'{months, plural, =1{Next month} other{Next {months} months}}'**
+  String plannedHorizon(int months);
 
   /// No description provided for @sort.
   ///
@@ -1975,48 +1969,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History – filter'**
   String get historyFilter;
-
-  /// {from} is periodFromStart or periodFromDate, {to} is periodToToday or periodToDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Period: {from} {to}'**
-  String periodLabel(String from, String to);
-
-  /// No description provided for @periodFromStart.
-  ///
-  /// In en, this message translates to:
-  /// **'from the start'**
-  String get periodFromStart;
-
-  /// No description provided for @periodFromDate.
-  ///
-  /// In en, this message translates to:
-  /// **'from {date}'**
-  String periodFromDate(String date);
-
-  /// No description provided for @periodToToday.
-  ///
-  /// In en, this message translates to:
-  /// **'to today'**
-  String get periodToToday;
-
-  /// No description provided for @periodToDate.
-  ///
-  /// In en, this message translates to:
-  /// **'to {date}'**
-  String periodToDate(String date);
-
-  /// No description provided for @categoryLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Category: {name}'**
-  String categoryLabel(String name);
-
-  /// No description provided for @accountLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Account: {name}'**
-  String accountLabel(String name);
 
   /// No description provided for @textFilter.
   ///

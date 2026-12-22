@@ -505,17 +505,21 @@ class SimpleOpsScreen extends StatelessWidget {
       body: ops.isEmpty
           ? EmptyState(text: planned ? l.noPlannedOperations(d.settings.plannedMonthsAhead) : l.allCategorized)
           : ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-              Container(
-                color: brandGreen,
-                padding: const EdgeInsets.all(14),
-                child: Text(
-                  planned
-                      ? l.plannedSummary(d.settings.plannedMonthsAhead, fmtMoney(inc, cur), fmtMoney(exp, cur))
-                      : l.uncategorizedCount(ops.length),
-                  style: const TextStyle(color: Colors.white),
+              if (planned)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text(l.plannedHorizon(d.settings.plannedMonthsAhead), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 12),
+                        TotalsRow(income: inc, expenses: exp, currency: cur),
+                      ]),
+                    ),
+                  ),
                 ),
-              ),
-              ...groupedOps(context, d, planned ? ops : ops, planned: planned, onTap: (o) => openOperation(context, state, o)),
+              ...groupedOps(context, d, ops, planned: planned, onTap: (o) => openOperation(context, state, o)),
             ]),
     );
   }
@@ -539,13 +543,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final l = context.l10n;
     final s = widget.state;
     final d = s.data;
-    final cur = d.settings.currency;
     final now = today();
     // stops at today even when the filter's end date is later: future ones are "programmate"
     final ops = d.filtered(filter, sort: sort, until: now);
-    final to = filter.to;
-    final inc = ops.where((o) => o.type == OpType.income).fold<int>(0, (a, o) => a + o.amountCents);
-    final exp = ops.where((o) => o.type == OpType.expense).fold<int>(0, (a, o) => a + o.amountCents);
     final byDate = sort == SortBy.dateDesc || sort == SortBy.dateAsc;
     return Scaffold(
       appBar: AppBar(title: Text(l.history), actions: [
@@ -566,28 +566,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
       ]),
       body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.periodLabel(
-                  filter.from == null ? l.periodFromStart : l.periodFromDate(fmtDate(filter.from!)),
-                  to == null || !to.isBefore(now) ? l.periodToToday : l.periodToDate(fmtDate(to)),
-                )),
-                if (filter.category != null) Text(l.categoryLabel(d.categoryName(filter.category))),
-                if (filter.account != null) Text(l.accountLabel(d.accountName(filter.account))),
-                const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(child: Text('${l.incomes}\n${fmtMoney(inc, cur)}', style: const TextStyle(color: incomeColor, fontWeight: FontWeight.w600))),
-                  Expanded(child: Text('${l.expenses}\n${fmtMoney(exp, cur)}', style: const TextStyle(color: expenseColor, fontWeight: FontWeight.w600))),
-                  Expanded(child: Text('${l.balance}\n${signedMoney(inc - exp, cur)}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                ]),
-              ]),
-            ),
-          ),
-        ),
         if (ops.isEmpty) const EmptyState(),
         if (byDate)
           ...groupedOps(context, d, ops, onTap: (o) => openOperation(context, s, o))

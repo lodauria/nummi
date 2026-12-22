@@ -679,76 +679,16 @@
     }
   },
   "allCategorized": "All operations have a category.",
-  "plannedSummary": "{months, plural, =1{Next month} other{Next {months} months}} · income {income} · expenses {expenses}",
-  "@plannedSummary": {
+  "plannedHorizon": "{months, plural, =1{Next month} other{Next {months} months}}",
+  "@plannedHorizon": {
     "placeholders": {
       "months": {
-        "type": "int"
-      },
-      "income": {
-        "type": "String"
-      },
-      "expenses": {
-        "type": "String"
-      }
-    }
-  },
-  "uncategorizedCount": "{count, plural, =1{1 uncategorized operation} other{{count} uncategorized operations}}",
-  "@uncategorizedCount": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
   },
   "sort": "Sort",
   "historyFilter": "History – filter",
-  "periodLabel": "Period: {from} {to}",
-  "@periodLabel": {
-    "description": "{from} is periodFromStart or periodFromDate, {to} is periodToToday or periodToDate.",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "periodFromStart": "from the start",
-  "periodFromDate": "from {date}",
-  "@periodFromDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "periodToToday": "to today",
-  "periodToDate": "to {date}",
-  "@periodToDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "categoryLabel": "Category: {name}",
-  "@categoryLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "accountLabel": "Account: {name}",
-  "@accountLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "textFilter": "Text (title, note, category)",
   "criteria": "Criteria",
   "amountFrom": "Amount from",

@@ -114,16 +114,7 @@ class OverviewTab extends StatelessWidget {
       Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            _figure(Icons.arrow_upward, l.incomes, fmtMoney(inc, cur), incomeColor),
-            _figure(Icons.arrow_downward, l.expenses, fmtMoney(exp, cur), expenseColor),
-            _figure(
-              Icons.functions,
-              l.balance,
-              signedMoney(inc - exp, cur),
-              inc > exp ? incomeColor : (inc < exp ? expenseColor : accentOf(context)),
-            ),
-          ]),
+          child: TotalsRow(income: inc, expenses: exp, currency: cur),
         ),
       ),
       const SizedBox(height: 12),
@@ -144,11 +135,3 @@ class OverviewTab extends StatelessWidget {
     ]);
   }
 }
-
-Widget _figure(IconData icon, String label, String value, Color c) => Expanded(
-      child: Column(children: [
-        Icon(icon, color: c, size: 20),
-        Text(label, style: const TextStyle(fontSize: 12)),
-        FittedBox(child: Text(value, style: TextStyle(fontWeight: FontWeight.w700, color: c))),
-      ]),
-    );
