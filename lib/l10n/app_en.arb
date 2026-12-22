@@ -556,7 +556,26 @@
   "noneMainCategory": "None (main category)",
   "defaultOperationType": "Default type of operations",
   "deleteCategoryTitle": "Delete the category?",
-  "deleteCategoryBody": "Its operations will stay, “uncategorized”. Subcategories move up one level.",
+  "deleteCategoryUnused": "No operation uses it.",
+  "deleteCategoryChildren": "Its subcategories become main categories and keep their operations.",
+  "deleteCategoryUncategorize": "Mark as “uncategorized”",
+  "deleteCategoryMove": "Move to another category",
+  "recurringOrdersCount": "{count, plural, =1{1 recurring order} other{{count} recurring orders}}",
+  "@recurringOrdersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templatesCount": "{count, plural, =1{1 template} other{{count} templates}}",
+  "@templatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archived": "Archived",
   "archiveCategory": "Archived",
   "archiveCategoryHint": "Not offered for new operations; it stays in reports and in the operations already recorded.",

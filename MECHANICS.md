@@ -59,8 +59,10 @@ Platform: Android app built with Flutter.
 * **Editing a recurring order** asks "Tutte / Solo future" (`regenerateRecurring`).
 * **Balance adjustment** books the difference in the adjustment category (`adjustBalance`).
 * **Deleting an account** removes its operations, templates and recurring orders.
-* **Deleting a category** moves its operations to "Senza categoria" and lifts its children one
-  level; lifted children take the deleted category's palette colour.
+* **Deleting a category** asks where its operations, recurring orders and templates go: "Senza
+  categoria" (default) or another category, not archived or special (`Data.deleteCategory`,
+  `moveTo`). Only what is directly in the category moves: its children are lifted one level, keep
+  their operations and take the deleted category's palette colour.
 * **Category colours**: a main category has one of the 16 palette colours (`palette`, chosen in
   the category form). A subcategory always shows its main category's colour, made lighter or
   darker by its `shade` (slider, −4…+4, 0 = same colour; `shadeColor`, `Data.categoryColor`), so

@@ -845,8 +845,16 @@ class Data {
     if (settings.defaultAccount == id) settings.defaultAccount = accounts.firstOrNull?.id;
   }
 
-  /// Removing a category moves its operations to "Senza categoria"; children go up one level.
-  void deleteCategory(int id) {
+  /// How many operations, recurring orders and templates are directly in category [id].
+  ({int operations, int recurring, int templates}) categoryUsage(int id) => (
+        operations: operations.where((o) => o.category == id).length,
+        recurring: recurring.where((r) => r.category == id).length,
+        templates: templates.where((t) => t.category == id).length,
+      );
+
+  /// Removes a category; children go up one level. Its operations, recurring orders and
+  /// templates go to [moveTo], or to "Senza categoria" when it is null or not a valid category.
+  void deleteCategory(int id, {int? moveTo}) {
     final c = category(id);
     if (c == null || c.special != SpecialCat.none) return;
     for (final ch in categories.where((x) => x.parent == id)) {
@@ -857,14 +865,16 @@ class Data {
         ..shade = 0;
     }
     categories.removeWhere((x) => x.id == id);
+    final target = category(moveTo);
+    final newId = target?.special == SpecialCat.none ? target?.id : null;
     for (final o in operations.where((o) => o.category == id)) {
-      o.category = null;
+      o.category = newId;
     }
     for (final r in recurring.where((r) => r.category == id)) {
-      r.category = null;
+      r.category = newId;
     }
     for (final t in templates.where((t) => t.category == id)) {
-      t.category = null;
+      t.category = newId;
     }
   }
 }

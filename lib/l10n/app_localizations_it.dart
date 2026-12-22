@@ -868,8 +868,39 @@ class AppLocalizationsIt extends AppLocalizations {
   String get deleteCategoryTitle => 'Eliminare la categoria?';
 
   @override
-  String get deleteCategoryBody =>
-      'Le sue operazioni resteranno, «senza categoria». Le sottocategorie salgono di livello.';
+  String get deleteCategoryUnused => 'Nessuna operazione la usa.';
+
+  @override
+  String get deleteCategoryChildren =>
+      'Le sue sottocategorie diventano categorie principali e tengono le proprie operazioni.';
+
+  @override
+  String get deleteCategoryUncategorize => 'Segna come «senza categoria»';
+
+  @override
+  String get deleteCategoryMove => 'Sposta in un\'altra categoria';
+
+  @override
+  String recurringOrdersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ordini ricorrenti',
+      one: '1 ordine ricorrente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String templatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count template',
+      one: '1 template',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get archived => 'Archiviata';

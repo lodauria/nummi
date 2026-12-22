@@ -606,14 +606,15 @@ enum CatOrder { tree, az, favorites, recent }
 
 /// Category list with four tabs: own order (tree), A-Z, favourites, recent. Archived categories
 /// are left out unless [includeArchived] (filters, which also look at past operations).
-Future<Category?> pickCategory(BuildContext context, AppState s, {OpType? preferred, bool includeArchived = false}) => showModalBottomSheet<Category>(
+/// [exclude] is a category that cannot be picked.
+Future<Category?> pickCategory(BuildContext context, AppState s, {OpType? preferred, bool includeArchived = false, int? exclude}) => showModalBottomSheet<Category>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       builder: (c) => SizedBox(
         height: MediaQuery.sizeOf(c).height * 0.8,
-        child: CategoryList(state: s, onPick: (cat) => Navigator.pop(c, cat), preferred: preferred, includeArchived: includeArchived),
+        child: CategoryList(state: s, onPick: (cat) => Navigator.pop(c, cat), preferred: preferred, includeArchived: includeArchived, exclude: exclude),
       ),
     );
 
@@ -624,7 +625,9 @@ class CategoryList extends StatefulWidget {
   /// Categories screen: whole tree, archived ones included, with an edit button.
   final bool manage;
   final bool includeArchived;
-  const CategoryList({super.key, required this.state, required this.onPick, this.preferred, this.manage = false, this.includeArchived = false});
+  /// Category that cannot be picked; its subcategories still can.
+  final int? exclude;
+  const CategoryList({super.key, required this.state, required this.onPick, this.preferred, this.manage = false, this.includeArchived = false, this.exclude});
   @override
   State<CategoryList> createState() => _CategoryListState();
 }
@@ -645,7 +648,7 @@ class _CategoryListState extends State<CategoryList> {
     final withArchived = widget.manage || widget.includeArchived;
     bool shown(Category c) => withArchived || !d.isArchived(c);
     List<Category> subsOf(int id) => d.children(id).where(shown).toList();
-    final all = d.categories.where((c) => c.special == SpecialCat.none && shown(c)).toList();
+    final all = d.categories.where((c) => c.special == SpecialCat.none && c.id != widget.exclude && shown(c)).toList();
     final collapsed = order == CatOrder.tree && !widget.manage && q.isEmpty;
     List<Category> list;
     switch (order) {
@@ -659,10 +662,13 @@ class _CategoryListState extends State<CategoryList> {
         for (final p in parents) {
           list.add(p);
           final subs = subsOf(p.id);
+          final excluded = p.id == widget.exclude;
+          // an excluded main category stays only as the way to open its subcategories
+          if (excluded && (!collapsed || subs.isEmpty)) list.removeLast();
           if (!collapsed) {
             list.addAll(subs);
           } else if (open == p.id && subs.isNotEmpty) {
-            list.add(p); // the "(generica)" row
+            if (!excluded) list.add(p); // the "(generica)" row
             list.addAll(subs);
           }
         }

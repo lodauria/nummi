@@ -144,8 +144,9 @@ class _CategoryFormState extends State<_CategoryForm> {
               tooltip: l.delete,
               icon: const Icon(Icons.delete_outline, color: expenseColor),
               onPressed: () async {
-                if (!await confirmDialog(context, l.deleteCategoryTitle, l.deleteCategoryBody)) return;
-                d.deleteCategory(widget.existing!.id);
+                final choice = await _askDeleteCategory(context, widget.state, widget.existing!);
+                if (choice == null) return;
+                d.deleteCategory(widget.existing!.id, moveTo: choice.moveTo);
                 widget.state.save();
                 if (context.mounted) Navigator.pop(context);
               },
@@ -155,6 +156,86 @@ class _CategoryFormState extends State<_CategoryForm> {
           Expanded(child: FilledButton(onPressed: _save, child: Text(l.ok))),
         ]),
       ]),
+    );
+  }
+}
+
+/// Asks to confirm deleting [c] and, if it is in use, where its operations go (`moveTo` null =
+/// uncategorized). Returns null when cancelled.
+Future<({int? moveTo})?> _askDeleteCategory(BuildContext context, AppState s, Category c) =>
+    showDialog<({int? moveTo})>(context: context, builder: (_) => _DeleteCategoryDialog(state: s, category: c));
+
+class _DeleteCategoryDialog extends StatefulWidget {
+  final AppState state;
+  final Category category;
+  const _DeleteCategoryDialog({required this.state, required this.category});
+  @override
+  State<_DeleteCategoryDialog> createState() => _DeleteCategoryDialogState();
+}
+
+class _DeleteCategoryDialogState extends State<_DeleteCategoryDialog> {
+  bool move = false;
+  int? target;
+
+  Future<void> _pickTarget() async {
+    final c = await pickCategory(context, widget.state, preferred: widget.category.defaultType, exclude: widget.category.id);
+    if (c != null && mounted) setState(() => target = c.id);
+  }
+
+  void _choose(bool? v) {
+    setState(() => move = v ?? false);
+    if (move && target == null) _pickTarget();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final d = widget.state.data;
+    final usage = d.categoryUsage(widget.category.id);
+    final counts = [
+      if (usage.operations > 0) l.operationsCount(usage.operations),
+      if (usage.recurring > 0) l.recurringOrdersCount(usage.recurring),
+      if (usage.templates > 0) l.templatesCount(usage.templates),
+    ];
+    final used = counts.isNotEmpty;
+    return AlertDialog(
+      title: Text(l.deleteCategoryTitle),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(used ? counts.join(' · ') : l.deleteCategoryUnused),
+          if (d.children(widget.category.id).isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(l.deleteCategoryChildren),
+          ],
+          if (used) ...[
+            const SizedBox(height: 8),
+            RadioGroup<bool>(
+              groupValue: move,
+              onChanged: _choose,
+              child: Column(children: [
+                RadioListTile<bool>(contentPadding: EdgeInsets.zero, value: false, title: Text(l.deleteCategoryUncategorize)),
+                RadioListTile<bool>(contentPadding: EdgeInsets.zero, value: true, title: Text(l.deleteCategoryMove)),
+              ]),
+            ),
+            if (move)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: target == null ? null : categoryAvatar(d, target, size: 30),
+                title: Text(target == null ? l.selectCategory : d.categoryPath(target)),
+                trailing: const Icon(Icons.arrow_drop_down),
+                onTap: _pickTarget,
+              ),
+          ],
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: expenseColor, minimumSize: const Size(0, 40)),
+          onPressed: move && target == null ? null : () => Navigator.pop(context, (moveTo: move ? target : null)),
+          child: Text(l.delete),
+        ),
+      ],
     );
   }
 }

@@ -1628,11 +1628,41 @@ abstract class AppLocalizations {
   /// **'Delete the category?'**
   String get deleteCategoryTitle;
 
-  /// No description provided for @deleteCategoryBody.
+  /// No description provided for @deleteCategoryUnused.
   ///
   /// In en, this message translates to:
-  /// **'Its operations will stay, “uncategorized”. Subcategories move up one level.'**
-  String get deleteCategoryBody;
+  /// **'No operation uses it.'**
+  String get deleteCategoryUnused;
+
+  /// No description provided for @deleteCategoryChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Its subcategories become main categories and keep their operations.'**
+  String get deleteCategoryChildren;
+
+  /// No description provided for @deleteCategoryUncategorize.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as “uncategorized”'**
+  String get deleteCategoryUncategorize;
+
+  /// No description provided for @deleteCategoryMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another category'**
+  String get deleteCategoryMove;
+
+  /// No description provided for @recurringOrdersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recurring order} other{{count} recurring orders}}'**
+  String recurringOrdersCount(int count);
+
+  /// No description provided for @templatesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 template} other{{count} templates}}'**
+  String templatesCount(int count);
 
   /// No description provided for @archived.
   ///
