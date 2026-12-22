@@ -101,7 +101,6 @@ More details, including how releases are published, are in
 
 - [`MECHANICS.md`](MECHANICS.md): rules, data model, formulas and security model.
 - [`docs/development.md`](docs/development.md): building, testing, signing and releasing.
-- [`docs/google-drive-setup.md`](docs/google-drive-setup.md): Google Cloud setup for the Drive backup.
 - [`store/`](store/): Google Play texts, graphics and declarations.
 - [`branding/`](branding/): logo, icon and brand colours.
 

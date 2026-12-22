@@ -14,7 +14,6 @@ How to build, run and release the app. For the app's rules, data model and secur
 | `lib/drive.dart`, `lib/google_auth.dart`, `lib/auto_backup.dart`, `lib/drive_backup.dart` | Google Drive backup |
 | `test/` | Unit and widget tests |
 | `branding/` | Logo, icon and brand colours |
-| `docs/google-drive-setup.md` | Google Cloud setup for the Drive backup |
 | `docs/screenshots/` | Screenshots used in the README |
 | `store/` | Google Play texts, graphics and Play Console answers |
 
@@ -76,7 +75,7 @@ signing.keyPassword=...
 Keep both keystores and their passwords backed up outside this PC. **Losing the app signing key**
 means new GitHub APKs no longer install over existing copies (Play keeps working, Google has the
 key). A lost upload key can be reset from Play Console. A new app signing key would also need a new
-Android OAuth client for the Drive sign-in (`docs/google-drive-setup.md`).
+Android OAuth client for the Drive sign-in.
 
 ## Localization
 
