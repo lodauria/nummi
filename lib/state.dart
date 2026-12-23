@@ -83,7 +83,10 @@ class AppState extends ChangeNotifier {
     if (delta > 0 && !canShiftForward) return;
     if (delta < 0 && !canShiftBack) return;
     final p = month;
-    cursor = delta > 0 ? p.end.add(const Duration(days: 1)) : p.start.subtract(const Duration(days: 1));
+    // Calendar days, not 24 hours: a day lasts 23 or 25 hours when the clocks change.
+    cursor = delta > 0
+        ? DateTime(p.end.year, p.end.month, p.end.day + 1)
+        : DateTime(p.start.year, p.start.month, p.start.day - 1);
     notifyListeners();
   }
 

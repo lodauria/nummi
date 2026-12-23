@@ -125,7 +125,10 @@ class Period {
   final DateTime end;
   const Period(this.start, this.end);
   bool contains(DateTime d) => !d.isBefore(start) && !d.isAfter(end);
-  int get days => end.difference(start).inDays + 1;
+
+  /// Counted in UTC, where every day lasts 24 hours (no clock changes).
+  int get days =>
+      DateTime.utc(end.year, end.month, end.day).difference(DateTime.utc(start.year, start.month, start.day)).inDays + 1;
 
   /// Views stop at the period containing today: the next one may be shown only if this one
   /// ended before [now]. Future operations are listed in "Operazioni programmate" instead.
