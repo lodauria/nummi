@@ -464,6 +464,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subcategories => 'Subcategories';
 
   @override
+  String withoutSubcategory(String name) {
+    return '$name · no subcategory';
+  }
+
+  @override
   String get byCategory => 'By category';
 
   @override

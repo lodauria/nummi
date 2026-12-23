@@ -348,6 +348,14 @@
   "vsLastYear": "Compared with last year",
   "shareOfTotal": "Share of total",
   "subcategories": "Subcategories",
+  "withoutSubcategory": "{name} · no subcategory",
+  "@withoutSubcategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "byCategory": "By category",
   "trendLast12": "Last 12 months",
   "trendByMonth": "Month by month",

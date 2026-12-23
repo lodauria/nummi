@@ -39,10 +39,18 @@ class StatSubject {
   final int? category;
   final String? tag;
   final OpType? type;
-  const StatSubject.category(this.category, OpType this.type) : tag = null;
+  /// Only the operations directly in [category], without those of its subcategories.
+  final bool directOnly;
+  const StatSubject.category(this.category, OpType this.type)
+      : tag = null,
+        directOnly = false;
+  const StatSubject.direct(int this.category, OpType this.type)
+      : tag = null,
+        directOnly = true;
   const StatSubject.tag(String this.tag)
       : category = null,
-        type = null;
+        type = null,
+        directOnly = false;
   bool get isTag => tag != null;
 }
 
@@ -58,12 +66,14 @@ extension DataStats on Data {
     return inc > exp ? OpType.income : (inc < exp ? OpType.expense : s.type!);
   }
 
-  /// Whether [o] belongs to [s]. A main category includes its subcategories; uncategorized
-  /// includes operations whose category was deleted, as [Data.byCategory] does.
+  /// Whether [o] belongs to [s]. A main category includes its subcategories, unless
+  /// [StatSubject.directOnly]; uncategorized includes operations whose category was deleted, as
+  /// [Data.byCategory] does.
   bool matches(StatSubject s, Operation o) {
     if (s.isTag) return o.tags.contains(s.tag);
     if (!isNetted(s) && o.type != s.type) return false;
     if (s.category == null) return rootCategory(o.category) == null;
+    if (s.directOnly) return o.category == s.category;
     final c = category(s.category);
     if (c != null && c.parent == null) return rootCategory(o.category) == s.category;
     return o.category == s.category;
@@ -169,7 +179,9 @@ class FlowNode {
   final List<int> parts;
   /// For [FlowKind.other]: the merged categories, largest first.
   final List<(int?, int)> merged;
-  const FlowNode(this.kind, this.amount, {this.category, this.parts = const [], this.merged = const []});
+  /// In the breakdown of [category]: the operations directly in it, not its balance.
+  final bool direct;
+  const FlowNode(this.kind, this.amount, {this.category, this.parts = const [], this.merged = const [], this.direct = false});
   bool get hasSubcategories => parts.isNotEmpty;
 }
 
@@ -229,10 +241,10 @@ extension ReportStats on Data {
   CashFlow categoryFlow(int? category, OpType side, Period p, {DateTime? now}) {
     final rows = subjectBreakdown(StatSubject.category(category, side), side, p, now: now);
     final balance = rows.fold<int>(0, (a, r) => a + r.$2);
-    final many = [for (final (cat, v) in rows) if (v > 0) FlowNode(FlowKind.category, v, category: cat)];
+    final many = [for (final (cat, v) in rows) if (v > 0) FlowNode(FlowKind.category, v, category: cat, direct: cat == category)];
     final single = [
       if (balance > 0) FlowNode(FlowKind.category, balance, category: category),
-      for (final (cat, v) in rows.reversed) if (v < 0) FlowNode(FlowKind.category, -v, category: cat),
+      for (final (cat, v) in rows.reversed) if (v < 0) FlowNode(FlowKind.category, -v, category: cat, direct: cat == category),
     ];
     return side == OpType.expense ? CashFlow(single, many) : CashFlow(many, single);
   }

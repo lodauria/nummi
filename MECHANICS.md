@@ -98,7 +98,9 @@ Platform: Android app built with Flutter.
   up to the same day; hidden when the category had nothing, or a balance on the other side, the
   year before); for a tag its expense and income amounts and the net; then a line of the last
   12 months or of the year's months, subcategories (or, for a tag, categories) and operations.
-  Its arrows move the same month / year.
+  Its arrows move the same month / year. Among the subcategories, the main category's own row is
+  what is in none of them; it opens the same page for those operations only
+  (`StatSubject.direct`), as its box in Report's cash flow does.
 * **Report**: charts for the same month or year as Riepilogo (same Mese | Anno switch, same
   statistics rules, so the totals match). Data: `ReportStats` in `lib/stats.dart`; drawing:
   `lib/report_charts.dart`. Four cards:

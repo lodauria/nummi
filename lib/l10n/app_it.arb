@@ -132,6 +132,7 @@
   "vsLastYear": "Rispetto all'anno scorso",
   "shareOfTotal": "Sul totale",
   "subcategories": "Sottocategorie",
+  "withoutSubcategory": "{name} · senza sottocategoria",
   "byCategory": "Per categoria",
   "trendLast12": "Ultimi 12 mesi",
   "trendByMonth": "Mese per mese",

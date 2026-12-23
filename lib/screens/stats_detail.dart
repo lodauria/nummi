@@ -106,8 +106,9 @@ class StatsDetailScreen extends StatelessWidget {
               side: t,
               total: total,
               currency: cur,
-              // the main category's own row has nothing more to show
-              onTap: !subject.isTag && cat == subject.category ? null : () => openStatsDetail(context, s, StatSubject.category(cat, t)),
+              // the main category's own row: what is in none of its subcategories
+              onTap: () => openStatsDetail(
+                  context, s, !subject.isTag && cat != null && cat == subject.category ? StatSubject.direct(cat, t) : StatSubject.category(cat, t)),
             ),
           const SizedBox(height: 6),
         ]),
@@ -130,7 +131,9 @@ class StatsDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(subject.isTag ? '#${subject.tag}' : d.categoryName(subject.category)),
+        title: Text(subject.isTag
+            ? '#${subject.tag}'
+            : (subject.directOnly ? l.withoutSubcategory(d.categoryName(subject.category)) : d.categoryName(subject.category))),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: PeriodBar(

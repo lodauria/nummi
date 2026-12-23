@@ -153,6 +153,37 @@ void main() {
     });
   });
 
+  group('a main category without its subcategories', () {
+    final now = DateTime(2026, 6, 15);
+    final march = monthPeriod(DateTime(2026, 3, 10), 1);
+    late Data d;
+    late StatSubject subject;
+
+    setUp(() {
+      d = Data.withDefaults();
+      d.settings.firstDayOfMonth = 1;
+      final main = d.children(null).first.id;
+      void add(OpType t, int cents, int? cat) => d.operations.add(Operation(
+          id: d.newId(), type: t, amountCents: cents, category: cat, date: DateTime(2026, 3, 5), account: d.accounts[0].id));
+      add(OpType.expense, 1000, main);
+      add(OpType.income, 300, main);
+      add(OpType.expense, 500, d.children(main).first.id);
+      add(OpType.expense, 40, null);
+      subject = StatSubject.direct(main, OpType.expense);
+    });
+
+    test('counts only its own operations, both types when netted', () {
+      expect(d.subjectOps(subject, march, now: now).map((o) => o.amountCents), unorderedEquals([1000, 300]));
+      expect(d.subjectTotals(subject, march, now: now), (300, 1000));
+      expect(d.monthlyAmounts(subject, OpType.expense, [march], now: now), [700]);
+    });
+
+    test('counts one type when not netted', () {
+      d.settings.netByCategory = false;
+      expect(d.subjectTotals(subject, march, now: now), (0, 1000));
+    });
+  });
+
   group('transfers in statistics', () {
     final now = DateTime(2026, 6, 15);
     final year = statYear(2026, 1);

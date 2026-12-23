@@ -135,7 +135,8 @@ class _ReportTabState extends State<ReportTab> {
 
   // ---------------------------------------------------------------- cash flow
 
-  void _openDetail(int? category, OpType side) => openStatsDetail(context, s, StatSubject.category(category, side));
+  void _openDetail(int? category, OpType side, {bool direct = false}) => openStatsDetail(
+      context, s, direct && category != null ? StatSubject.direct(category, side) : StatSubject.category(category, side));
 
   FlowItem _item(FlowNode n, {FlowTap tap = FlowTap.none, VoidCallback? onTap}) {
     final l = context.l10n;
@@ -210,7 +211,9 @@ class _ReportTabState extends State<ReportTab> {
       item = (n) => n.kind == FlowKind.other ? _item(n) : _mainItem(n, f.side);
     } else {
       drill = d.categoryFlow(f.category, f.side, p);
-      item = (n) => n.category == f.category ? _item(n) : _item(n, tap: FlowTap.detail, onTap: () => _openDetail(n.category, f.side));
+      item = (n) => n.category == f.category && !n.direct
+          ? _item(n)
+          : _item(n, tap: FlowTap.detail, onTap: () => _openDetail(n.category, f.side, direct: n.direct));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [

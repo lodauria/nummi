@@ -890,6 +890,12 @@ abstract class AppLocalizations {
   /// **'Subcategories'**
   String get subcategories;
 
+  /// No description provided for @withoutSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · no subcategory'**
+  String withoutSubcategory(String name);
+
   /// No description provided for @byCategory.
   ///
   /// In en, this message translates to:

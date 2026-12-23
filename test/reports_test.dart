@@ -64,6 +64,31 @@ void main() {
     expect(find.text('Tre'), findsOneWidget);
   });
 
+  testWidgets("a main category's own row opens the detail of what has no subcategory", (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final s = AppState()..data = Data.withDefaults();
+    final d = s.data;
+    d.settings.firstDayOfMonth = 1;
+    final y = today().year - 1;
+    final main = d.children(null).first;
+    void add(int cents, int cat, String title) => d.operations.add(Operation(
+        id: d.newId(), type: OpType.expense, amountCents: cents, category: cat, title: title, date: DateTime(y, 3, 5), account: d.accounts[0].id));
+    add(1500, d.children(main.id).first.id, 'Uno');
+    add(300, main.id, 'Due');
+    s.showMonth(DateTime(y, 3, 10));
+
+    await tester.pumpWidget(app(StatsDetailScreen(state: s, subject: StatSubject.category(main.id, OpType.expense))));
+    await tester.tap(find.descendant(of: find.byType(StatRow), matching: find.text(main.name)));
+    await tester.pumpAndSettle();
+    expect(find.text('${main.name} · senza sottocategoria'), findsOneWidget);
+    expect(find.text('Sottocategorie'), findsNothing);
+    expect(find.text('17%'), findsOneWidget); // 3 of 18
+    expect(find.text('Due'), findsOneWidget);
+    expect(find.text('Uno'), findsNothing);
+  });
+
   AppState stateWithDefaults() {
     final s = AppState()..data = Data.withDefaults();
     s.data.settings.firstDayOfMonth = 1;
@@ -362,6 +387,24 @@ void main() {
       await tester.tap(find.text('Dettaglio di ${mains[0].name}'));
       await tester.pumpAndSettle();
       expect(find.byType(StatsDetailScreen), findsOneWidget);
+    });
+
+    testWidgets("an open category's own amount opens its detail, the total does not", (tester) async {
+      tallView(tester);
+      march();
+      add(OpType.expense, 10000, mains[0].id, DateTime(y, 3, 8));
+      await tester.pumpWidget(app(report()));
+      await tester.tap(inFlow(mains[0].name));
+      await tester.pumpAndSettle();
+      final nodes = inFlow(mains[0].name);
+      expect(nodes, findsNWidgets(2));
+      final totalFirst = tester.getCenter(nodes.first).dx < tester.getCenter(nodes.last).dx;
+      await tester.tap(totalFirst ? nodes.first : nodes.last, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(StatsDetailScreen), findsNothing);
+      await tester.tap(totalFirst ? nodes.last : nodes.first);
+      await tester.pumpAndSettle();
+      expect(find.text('${mains[0].name} · senza sottocategoria'), findsOneWidget);
     });
 
     testWidgets('the open category follows the period until it has no amount', (tester) async {
