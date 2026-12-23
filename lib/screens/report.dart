@@ -340,7 +340,7 @@ class _ReportTabState extends State<ReportTab> {
               alignment: Alignment.centerRight,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (percent != 0) Icon(percent > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down, size: 20, color: color),
-                Text('${percent > 0 ? '+' : ''}${fmtPercent(percent)}', style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+                Text(fmtChange(percent), style: TextStyle(fontWeight: FontWeight.w600, color: color)),
               ]),
             ),
           ),

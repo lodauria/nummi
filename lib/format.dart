@@ -47,6 +47,10 @@ String fmtMoneyShort(int cents, String cur) {
 /// Percentage with [digits] decimals: 12,5% / 12.5%.
 String fmtPercent(double v, {int digits = 0}) => '${v.toStringAsFixed(digits).replaceAll('.', decimalSeparator)}%';
 
+/// Percent change with its sign: +25%, -40%. Above ten times the reference it is ">10×": against
+/// a tiny reference the percentage would be huge and say nothing.
+String fmtChange(double percent) => percent > 900 ? '>10×' : '${percent > 0 ? '+' : ''}${fmtPercent(percent)}';
+
 /// Value for an edit field: 1234,56 / 1234.56
 String moneyInput(int cents) => '${cents ~/ 100}$decimalSeparator${(cents % 100).abs().toString().padLeft(2, '0')}';
 

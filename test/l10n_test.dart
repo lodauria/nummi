@@ -54,6 +54,12 @@ void main() {
       expect(parseMoney('12,5'), 1250);
       expect(evalExpression('12.5+3*2'), 1850);
       expect(fmtPercent(12.34, digits: 1), '12.3%');
+      expect(fmtChange(25), '+25%');
+      expect(fmtChange(0), '0%');
+      expect(fmtChange(-100), '-100%');
+      expect(fmtChange(900), '+900%');
+      expect(fmtChange(901), '>10×');
+      expect(fmtChange(458864), '>10×');
       expect(longDate(DateTime(2026, 11, 13)), 'Friday, November 13, 2026');
     });
 

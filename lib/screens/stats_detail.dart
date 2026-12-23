@@ -50,7 +50,7 @@ class StatsDetailScreen extends StatelessWidget {
     Widget difference(int total, int base, OpType t) {
       final diff = (total - base) / base * 100;
       final good = t == OpType.expense ? diff <= 0 : diff >= 0;
-      return Text('${diff > 0 ? '+' : ''}${fmtPercent(diff)}', style: bold.copyWith(color: good ? incomeColor : expenseColor));
+      return Text(fmtChange(diff), style: bold.copyWith(color: good ? incomeColor : expenseColor));
     }
 
     // Header: a category shows its total, share and averages; a tag its amounts and net.

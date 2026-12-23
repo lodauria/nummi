@@ -116,7 +116,8 @@ Platform: Android app built with Flutter.
     6); the 6 largest categories keep their colour. Tapping a column shows that period.
   * **Scostamento dalla media** (month: against the average of the last 12 months) or
     **Variazione sul {year}** (year: against `previousYearAmount`), at most 8 categories; hidden
-    when there is nothing earlier to compare with.
+    when there is nothing earlier to compare with. Above ten times the reference the change is
+    shown as ">10×" instead of a percentage, here and in the detail page (`fmtChange`).
 * **Settings defaults**: simple date format on, first month day 1, category in first line off,
   hide tags off, exclude transfers on, group by category on, default title = category **off**, title required off,
   planned months 12, automatic backups off (10 kept).

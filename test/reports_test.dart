@@ -485,6 +485,21 @@ void main() {
       expect(find.textContaining('Variazione sul'), findsNothing);
     });
 
+    testWidgets('a change of more than ten times has no percentage, here and in the detail', (tester) async {
+      narrowView(tester);
+      add(OpType.expense, 100, mains[0].id, DateTime(y - 1, 3, 5));
+      add(OpType.expense, 100000, mains[0].id, DateTime(y, 3, 5));
+      s.showMonth(DateTime(y, 3, 10));
+      s.setSummaryByYear(true);
+      await tester.pumpWidget(app(report()));
+      expect(find.text('Variazione sul ${y - 1}'), findsOneWidget);
+      expect(find.text('>10×'), findsOneWidget);
+
+      await tester.pumpWidget(app(StatsDetailScreen(state: s, subject: StatSubject.category(mains[0].id, OpType.expense))));
+      expect(find.text("Rispetto all'anno scorso"), findsOneWidget);
+      expect(find.text('>10×'), findsOneWidget);
+    });
+
     testWidgets('Report and Riepilogo share the period and Mese | Anno', (tester) async {
       tallView(tester);
       march();
