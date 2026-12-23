@@ -1,5 +1,3 @@
-• New Reports tab: income against expenses, cash flow by category, expenses over the last 12 months, deviation from the average
-• Comparison with the year before in the category details
-• Expenses and income of the same category are now grouped into one balance (you can turn it off in Settings)
-• The filter now applies to operations, overview and reports
-• When you delete a category, you choose where its operations go
+• Fixed: the arrow to the next month could get stuck in months ending on the day the clocks change
+• In the category details and in Reports you can now open the operations that have no subcategory
+• Very large changes from the average or the year before are shown as ">10×" instead of a huge percentage

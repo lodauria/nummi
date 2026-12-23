@@ -1,5 +1,3 @@
-• Nuova scheda Report: entrate e spese a confronto, flusso di cassa per categoria, spese degli ultimi 12 mesi, scostamento dalla media
-• Confronto con l'anno prima nel dettaglio delle categorie
-• Spese ed entrate della stessa categoria ora sono raggruppate in un unico saldo (si disattiva nelle Impostazioni)
-• Il filtro ora vale per operazioni, riepilogo e report
-• Quando elimini una categoria scegli dove spostare le sue operazioni
+• Corretto: la freccia del mese successivo poteva bloccarsi nei mesi che finiscono il giorno del cambio dell'ora
+• Nel dettaglio delle categorie e nei Report ora puoi aprire le operazioni senza sottocategoria
+• Le variazioni molto grandi rispetto alla media o all'anno prima sono mostrate come ">10×" invece di una percentuale enorme
