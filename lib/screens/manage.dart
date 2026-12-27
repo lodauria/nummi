@@ -747,21 +747,19 @@ class TransfersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final d = state.data;
-    final list = [...d.transfers]..sort((a, b) => b.date.compareTo(a.date));
+    // newest first, as in Cronologia
+    final list = [...d.transfers]..sort((a, b) => b.date.compareTo(a.date) != 0 ? b.date.compareTo(a.date) : b.id.compareTo(a.id));
     return Scaffold(
       appBar: AppBar(title: Text(l.transfers)),
       floatingActionButton: FloatingActionButton(tooltip: l.newTransfer, onPressed: () => openTransferForm(context, state), child: const Icon(Icons.add)),
       body: list.isEmpty
           ? EmptyState(text: l.noTransfers)
-          : ListView(children: [
-              for (final t in list)
-                ListTile(
-                  leading: const Avatar(text: '', color: 0xFF3F51B5, icon: Icons.swap_horiz),
-                  title: Text(t.title.isEmpty ? l.transferTitle(d.accountName(t.from), d.accountName(t.to)) : t.title),
-                  subtitle: Text('${fmtDate(t.date)} · ${d.accountName(t.from)} → ${d.accountName(t.to)}'),
-                  trailing: Text(fmtMoney(t.amountCents, d.settings.currency), style: const TextStyle(color: transferColor, fontWeight: FontWeight.w700)),
-                  onTap: () => openTransferForm(context, state, existing: t),
-                ),
+          : ListView(padding: const EdgeInsets.only(bottom: 96), children: [
+              for (final (i, t) in list.indexed) ...[
+                if (i == 0 || list[i - 1].date != t.date) DayHeader(date: t.date, currency: d.settings.currency),
+                TransferTile(data: d, transfer: t, onTap: () => openTransferForm(context, state, existing: t)),
+                const Divider(indent: 72),
+              ],
             ]),
     );
   }

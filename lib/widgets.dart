@@ -177,22 +177,71 @@ class OpTile extends StatelessWidget {
   }
 }
 
-/// Day header "giovedì 13 novembre · -45,00 €" used by grouped lists.
+/// Day header "giovedì 13 novembre · -45,00 €" used by grouped lists; without [net], only the date.
 class DayHeader extends StatelessWidget {
   final DateTime date;
-  final int net;
+  final int? net;
   final String currency;
-  const DayHeader({super.key, required this.date, required this.net, required this.currency});
+  const DayHeader({super.key, required this.date, this.net, required this.currency});
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final net = this.net;
     return Container(
       color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Row(children: [
         Expanded(child: Text(longDate(date), style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant, fontSize: 13))),
-        Text(signedMoney(net, currency), style: TextStyle(color: net < 0 ? expenseColor : incomeColor, fontSize: 13, fontWeight: FontWeight.w600)),
+        if (net != null) Text(signedMoney(net, currency), style: TextStyle(color: net < 0 ? expenseColor : incomeColor, fontSize: 13, fontWeight: FontWeight.w600)),
       ]),
+    );
+  }
+}
+
+/// One transfer row, laid out like [OpTile]: title + amount, then "from → to".
+class TransferTile extends StatelessWidget {
+  final Data data;
+  final Transfer transfer;
+  final VoidCallback? onTap;
+  const TransferTile({super.key, required this.data, required this.transfer, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = transfer;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          categoryAvatar(data, data.special(SpecialCat.transfer)?.id),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                  child: Text(
+                    t.title.isEmpty ? SpecialCat.transfer.label : t.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(fmtMoney(t.amountCents, data.settings.currency), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: transferColor)),
+              ]),
+              const SizedBox(height: 2),
+              // two lines, so that long account names don't hide the destination
+              Text(
+                '${data.accountName(t.from)} → ${data.accountName(t.to)}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13.5),
+              ),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }
