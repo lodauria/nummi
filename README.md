@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lodauria/nummi/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lodauria/nummi?label=download&color=0F7C67"></a>
+  <a href="https://play.google.com/store/apps/details?id=it.nummi.app"><img alt="Get it on Google Play" src="https://img.shields.io/badge/Google%20Play-download-0F7C67"></a>
+  <a href="https://github.com/lodauria/nummi/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lodauria/nummi?label=APK&color=0F7C67"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3FD0A7">
   <img alt="Built with Flutter" src="https://img.shields.io/badge/built%20with-Flutter-02569B">
   <img alt="English and Italian" src="https://img.shields.io/badge/languages-EN%20%7C%20IT-F3C14E">
@@ -69,8 +70,17 @@ The full security model is in [`MECHANICS.md`](MECHANICS.md#security).
 
 ## Download and install
 
-Nummi is not on the Play Store: you install it from the APK file published in the
-[GitHub releases](https://github.com/lodauria/nummi/releases/latest). You need Android 7.0 or newer.
+You need Android 7.0 or newer.
+
+**[Get Nummi on Google Play](https://play.google.com/store/apps/details?id=it.nummi.app)**: the
+easiest way, with automatic updates.
+
+Then open Nummi, pick **Try with sample data** to look around, or set your PIN and start.
+
+### Without Google Play
+
+You can also install the APK file published in the
+[GitHub releases](https://github.com/lodauria/nummi/releases/latest):
 
 1. On your phone, open the
    **[latest release](https://github.com/lodauria/nummi/releases/latest)**.
@@ -80,9 +90,8 @@ Nummi is not on the Play Store: you install it from the APK file published in th
    **Allow from this source**, then go back.
 5. Tap **Install**. If Google Play Protect says the app is from an unknown developer, choose
    **More details › Install anyway**.
-6. Open Nummi, pick **Try with sample data** to look around, or set your PIN and start.
 
-**Updating:** download the APK of the new release and install it over the existing app. Your data
+**Updating the APK:** download the APK of the new release and install it over the existing app. Your data
 is kept. It is still a good idea to make a backup first (side menu › *Backup*).
 
 ## Build from source
