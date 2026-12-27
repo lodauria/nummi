@@ -505,12 +505,13 @@ class Data {
     var order = 0;
     final names = defaultCategoryNames();
     for (var i = 0; i < defaultCategoryTree.length; i++) {
-      final (type, color) = defaultCategoryTree[i];
+      final (type, color, incomeSubs) = defaultCategoryTree[i];
       final (name, subs) = names[i];
       final id = d.newId();
       d.categories.add(Category(id: id, name: name, color: color, defaultType: type, order: order++));
-      for (final s in subs) {
-        d.categories.add(Category(id: d.newId(), name: s, parent: id, color: color, defaultType: type, order: order++));
+      for (final (j, s) in subs.indexed) {
+        final subType = incomeSubs.contains(j) ? OpType.income : type;
+        d.categories.add(Category(id: d.newId(), name: s, parent: id, color: color, defaultType: subType, order: order++));
       }
     }
     // Special categories (SpecialCategoryType): transfer, opening balance, balance adjustment.
@@ -946,17 +947,24 @@ class Data {
 }
 
 /// The default category tree, in order: type and base colour of each main category (children
-/// share the parent's colour). Names: [defaultCategoryNames].
-const defaultCategoryTree = <(OpType, int)>[
-  (OpType.expense, 0xFFE91E63), // food
-  (OpType.expense, 0xFF4CAF50), // entertainment
-  (OpType.expense, 0xFF3F51B5), // car
-  (OpType.expense, 0xFF03A9F4), // home
-  (OpType.expense, 0xFF9C27B0), // clothes
-  (OpType.expense, 0xFFFF9800), // electronics
-  (OpType.expense, 0xFFF44336), // health and beauty
-  (OpType.expense, 0xFFFFEB3B), // children
-  (OpType.income, 0xFF607D8B), // work
+/// share the parent's colour), and the positions of the subcategories that are incomes even
+/// though the main category is an expense. Names: [defaultCategoryNames].
+const defaultCategoryTree = <(OpType, int, Set<int>)>[
+  (OpType.expense, 0xFFE91E63, {}), // food
+  (OpType.expense, 0xFF03A9F4, {}), // home
+  (OpType.expense, 0xFF3F51B5, {}), // transport
+  (OpType.expense, 0xFFF44336, {}), // health
+  (OpType.expense, 0xFF9C27B0, {}), // personal care
+  (OpType.expense, 0xFF4CAF50, {}), // sport
+  (OpType.expense, 0xFFFF9800, {}), // clothing
+  (OpType.expense, 0xFF607D8B, {}), // technology
+  (OpType.expense, 0xFFFFEB3B, {}), // leisure
+  (OpType.expense, 0xFF00BCD4, {}), // travel
+  (OpType.expense, 0xFF795548, {}), // education
+  (OpType.expense, 0xFFFF5722, {}), // family
+  (OpType.expense, 0xFF673AB7, {}), // gifts
+  (OpType.expense, 0xFF009688, {2, 3}), // banking and investments: interest, dividends
+  (OpType.income, 0xFF8BC34A, {}), // work
 ];
 
 /// Names of [defaultCategoryTree] in the current language: (main category, subcategories).
@@ -972,6 +980,12 @@ List<(String, List<String>)> defaultCategoryNames() {
     (l.defaultCategory7, splitList(l.defaultCategory7Subs)),
     (l.defaultCategory8, splitList(l.defaultCategory8Subs)),
     (l.defaultCategory9, splitList(l.defaultCategory9Subs)),
+    (l.defaultCategory10, splitList(l.defaultCategory10Subs)),
+    (l.defaultCategory11, splitList(l.defaultCategory11Subs)),
+    (l.defaultCategory12, splitList(l.defaultCategory12Subs)),
+    (l.defaultCategory13, splitList(l.defaultCategory13Subs)),
+    (l.defaultCategory14, splitList(l.defaultCategory14Subs)),
+    (l.defaultCategory15, splitList(l.defaultCategory15Subs)),
   ];
 }
 
@@ -1000,21 +1014,21 @@ Data demoData(DateTime now) {
   final entries = <(int?, int, int, String, List<String>)>[
     (cat(0, 0), 6240, card, l.demoWeeklyShopping, []),
     (cat(2, 0), 4500, main, l.demoFuel, [l.demoTagCar]),
-    (cat(1, 0), 2800, main, l.demoCinema, [l.demoTagLeisure]),
-    (cat(3, 0), 8900, main, l.demoPowerBill, [l.demoTagBills]),
+    (cat(8, 0), 2800, main, l.demoCinema, [l.demoTagLeisure]),
+    (cat(1, 3), 8900, main, l.demoPowerBill, [l.demoTagBills]),
     (cat(0, 1), 3870, card, l.demoPizzeria, [l.demoTagLeisure]),
-    (cat(4, 1), 5990, card, l.demoRunningShoes, []),
-    (cat(6, 5), 2350, main, l.demoPharmacy, []),
-    (cat(3, 12), 1990, card, l.demoCleaning, []),
+    (cat(6, 1), 5990, card, l.demoRunningShoes, []),
+    (cat(3, 2), 2350, main, l.demoPharmacy, []),
+    (cat(1), 1990, card, l.demoCleaning, []),
     (cat(0, 0), 5410, card, l.demoSupermarket, []),
-    (cat(3, 7), 2990, main, l.demoFiber, [l.demoTagBills]),
+    (cat(1, 6), 2990, main, l.demoFiber, [l.demoTagBills]),
   ];
   for (var m = 0; m < 6; m++) {
     final base = addMonths(DateTime(now.year, now.month, 1), -m, 1);
     final last = m == 0 ? now.day : daysInMonth(base.year, base.month);
     DateTime date(int day) => DateTime(base.year, base.month, day.clamp(1, last));
-    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 210000 + (m * 3700) % 9000, category: cat(8, 0), title: l.demoSalary, date: date(1), account: main));
-    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 75000, category: cat(3, 4), title: l.demoRent, date: date(3), account: main));
+    d.operations.add(Operation(id: d.newId(), type: OpType.income, amountCents: 210000 + (m * 3700) % 9000, category: cat(14, 0), title: l.demoSalary, date: date(1), account: main));
+    d.operations.add(Operation(id: d.newId(), type: OpType.expense, amountCents: 75000, category: cat(1, 0), title: l.demoRent, date: date(3), account: main));
     for (var i = 0; i < entries.length; i++) {
       final e = entries[i];
       final day = 2 + (i * 3 + m) % 26;
@@ -1025,10 +1039,10 @@ Data demoData(DateTime now) {
     d.addTransfer(Transfer(id: d.newId(), from: main, to: savings, amountCents: 20000, title: l.demoSetAside, date: date(5)));
   }
   final next = DateTime(now.year, now.month + 1, 3);
-  d.recurring.add(RecurringOrder(id: d.newId(), type: OpType.expense, amountCents: 75000, category: cat(3, 4), title: l.demoRent, account: main, frequency: Frequency.monthly, start: next, nextDate: next));
-  d.recurring.add(RecurringOrder(id: d.newId(), type: OpType.expense, amountCents: 1299, category: cat(1), title: l.demoStreaming, account: card, frequency: Frequency.monthly, start: DateTime(now.year, now.month + 1, 15), nextDate: DateTime(now.year, now.month + 1, 15)));
+  d.recurring.add(RecurringOrder(id: d.newId(), type: OpType.expense, amountCents: 75000, category: cat(1, 0), title: l.demoRent, account: main, frequency: Frequency.monthly, start: next, nextDate: next));
+  d.recurring.add(RecurringOrder(id: d.newId(), type: OpType.expense, amountCents: 1299, category: cat(8, 1), title: l.demoStreaming, account: card, frequency: Frequency.monthly, start: DateTime(now.year, now.month + 1, 15), nextDate: DateTime(now.year, now.month + 1, 15)));
   d.materializeRecurring(now);
-  d.templates.add(Template(id: d.newId(), type: OpType.expense, amountCents: 150, category: cat(1, 2), title: l.demoCoffee, account: main));
+  d.templates.add(Template(id: d.newId(), type: OpType.expense, amountCents: 150, category: cat(0, 2), title: l.demoCoffee, account: main));
   d.sort();
   return d;
 }

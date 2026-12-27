@@ -221,61 +221,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultCategory1 => 'Food';
 
   @override
-  String get defaultCategory1Subs => 'Supermarket|Restaurant|Daily shopping';
+  String get defaultCategory1Subs =>
+      'Groceries|Restaurants|Bars and cafés|Takeaway';
 
   @override
-  String get defaultCategory2 => 'Entertainment';
+  String get defaultCategory2 => 'Home';
 
   @override
   String get defaultCategory2Subs =>
-      'Cinema and theater|Nightclub|Bar|Holidays|Concerts|Games|Travel';
+      'Rent|Mortgage|Condo fees|Electricity|Gas|Water|Internet and landline|Property taxes|Furniture|Maintenance';
 
   @override
-  String get defaultCategory3 => 'Car';
+  String get defaultCategory3 => 'Transport';
 
   @override
   String get defaultCategory3Subs =>
-      'Fuel|Repairs|Depreciation|Insurance|Inspection|Car wash|Accessories';
+      'Fuel|Public transport|Taxi|Parking and tolls|Insurance|Road tax and inspection|Maintenance';
 
   @override
-  String get defaultCategory4 => 'Home';
+  String get defaultCategory4 => 'Health';
 
   @override
-  String get defaultCategory4Subs =>
-      'Electricity|Water|Gas|Heating|Rent|Mortgage/loan|Insurance|Internet|TV|Phone|Furniture|Repairs|Cleaning products';
+  String get defaultCategory4Subs => 'Doctor visits|Tests and exams|Medicines';
 
   @override
-  String get defaultCategory5 => 'Clothes';
+  String get defaultCategory5 => 'Personal care';
 
   @override
   String get defaultCategory5Subs =>
-      'Pants|Shoes|Sweaters|Shirts|Jackets|T-shirts|Jewelry|Underwear';
+      'Hairdresser|Beautician|Cosmetics|Perfumes|Toiletries';
 
   @override
-  String get defaultCategory6 => 'Electronics';
+  String get defaultCategory6 => 'Sport';
 
   @override
   String get defaultCategory6Subs =>
-      'Computer|Tablet|Phone|TV|Printer|Camera|Games|Accessories';
+      'Gym|Classes|Equipment|Sportswear|Races and events';
 
   @override
-  String get defaultCategory7 => 'Health and beauty';
+  String get defaultCategory7 => 'Clothing';
 
   @override
-  String get defaultCategory7Subs =>
-      'Cosmetics|Perfumes|Hairdresser|Beautician|Tanning|Medicines|Supplements';
+  String get defaultCategory7Subs => 'Clothes|Shoes|Bags and accessories';
 
   @override
-  String get defaultCategory8 => 'Children';
+  String get defaultCategory8 => 'Technology';
 
   @override
-  String get defaultCategory8Subs => 'Toys|Clothes|School|Pocket money';
+  String get defaultCategory8Subs =>
+      'Mobile plan|Devices and accessories|Apps and cloud';
 
   @override
-  String get defaultCategory9 => 'Work';
+  String get defaultCategory9 => 'Leisure';
 
   @override
-  String get defaultCategory9Subs => 'Salary|Bonus|Other';
+  String get defaultCategory9Subs =>
+      'Cinema and concerts|Subscriptions|Books|Games';
+
+  @override
+  String get defaultCategory10 => 'Travel';
+
+  @override
+  String get defaultCategory10Subs => 'Transportation|Accommodation|Activities';
+
+  @override
+  String get defaultCategory11 => 'Education';
+
+  @override
+  String get defaultCategory11Subs =>
+      'University fees|Courses|Textbooks|Exams and certifications';
+
+  @override
+  String get defaultCategory12 => 'Family';
+
+  @override
+  String get defaultCategory12Subs => 'Children|School|Pets';
+
+  @override
+  String get defaultCategory13 => 'Gifts';
+
+  @override
+  String get defaultCategory13Subs => 'Friends|Relatives|Donations';
+
+  @override
+  String get defaultCategory14 => 'Banking and investments';
+
+  @override
+  String get defaultCategory14Subs =>
+      'Bank fees|Investment costs|Interest|Dividends and returns';
+
+  @override
+  String get defaultCategory15 => 'Work';
+
+  @override
+  String get defaultCategory15Subs => 'Salary|Bonus|Reimbursements';
 
   @override
   String get demoCreditCard => 'Credit card';

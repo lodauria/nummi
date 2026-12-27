@@ -192,6 +192,26 @@ void main() {
     expect(parents.last, 'Lavoro');
     expect(d.categories.firstWhere((c) => c.name == 'Lavoro').defaultType, OpType.income);
     expect(d.categories.firstWhere((c) => c.name == 'Cibo').color, 0xFFE91E63);
+    final incomes = d.categories.where((c) => c.parent != null && c.defaultType == OpType.income).map((c) => c.name);
+    expect(incomes, ['Interessi', 'Dividendi e rendite', 'Stipendio', 'Bonus', 'Rimborsi']);
+  });
+
+  test('demo operations are in the matching default categories', () {
+    final d = demoData(DateTime(2026, 11, 13));
+    String path(String title) => d.categoryPath(d.operations.firstWhere((o) => o.title == title).category);
+    String expected(String main, String sub) {
+      final p = d.children(null).firstWhere((c) => c.name == main);
+      return d.categoryPath(d.children(p.id).firstWhere((c) => c.name == sub).id);
+    }
+
+    expect(path('Bolletta luce'), expected('Casa', 'Elettricità'));
+    expect(path('Affitto'), expected('Casa', 'Affitto'));
+    expect(path('Fibra'), expected('Casa', 'Internet e telefono fisso'));
+    expect(path('Benzina'), expected('Trasporti', 'Carburante'));
+    expect(path('Farmacia'), expected('Salute', 'Farmaci'));
+    expect(path('Scarpe da corsa'), expected('Abbigliamento', 'Scarpe'));
+    expect(path('Cinema'), expected('Tempo libero', 'Cinema e concerti'));
+    expect(path('Stipendio'), expected('Lavoro', 'Stipendio'));
   });
 
   test('csv round trip in the export format', () {

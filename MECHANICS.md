@@ -131,9 +131,11 @@ Platform: Android app built with Flutter.
 * **CSV import** reads the same layout: 8 or 9 fields, header line skipped, extra `;` in titles
   rejoined, duplicates skipped, missing categories/parents/accounts created. Dates `dd-MM-yyyy`,
   `dd.MM.yyyy`, `yyyy.MM.dd`, `yyyy-MM-dd`, `dd/MM/yyyy`.
-* **Default categories**: Cibo, Divertimento, Macchina, Casa, Vestiti, Elettronica, Salute e
-  bellezza, Bambini (expense) and Lavoro (income), with their subcategories; children share the
-  parent's colour. Created in the current language.
+* **Default categories**: Cibo, Casa, Trasporti, Salute, Cura personale, Sport, Abbigliamento,
+  Tecnologia, Tempo libero, Viaggi, Formazione, Famiglia, Regali, Banca e investimenti (expense)
+  and Lavoro (income), with their subcategories; children share the parent's colour and type,
+  except Interessi and Dividendi e rendite (income, in Banca e investimenti). Created in the
+  current language (`defaultCategoryTree`, `defaultCategoryNames`).
 * **UI**: tabs Operazioni / Riepilogo / Report, side menu (Conti, Categorie, Template,
   Senza categoria, Cronologia, Ordini ricorrenti, Operazioni programmate, Trasferimenti, Backup,
   Importa/esporta, Impostazioni). Operation form order: amount via calculator (✕ red / ✓ green),

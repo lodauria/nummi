@@ -29,8 +29,24 @@ void main() {
       expect(splitList(l.monthsInDate).length, 12);
       expect(splitList(l.weekdays).length, 7);
       expect(l.csvHeader.split(';').length, 9);
-      expect(defaultCategoryTree.length, 9);
     }
+  });
+
+  test('default categories match between the tree and both languages', () {
+    addTearDown(() => appText = it);
+    List<int> subCounts(AppLocalizations l) {
+      appText = l;
+      return [for (final (_, subs) in defaultCategoryNames()) subs.length];
+    }
+
+    final counts = subCounts(en);
+    expect(subCounts(it), counts);
+    expect(counts.length, defaultCategoryTree.length);
+    for (final (i, (_, color, incomeSubs)) in defaultCategoryTree.indexed) {
+      expect(palette, contains(color));
+      expect(incomeSubs.every((j) => j < counts[i]), isTrue);
+    }
+    expect({for (final (_, color, _) in defaultCategoryTree) color}.length, defaultCategoryTree.length, reason: 'distinct colours');
   });
 
   test('language choice: phone language, fallback to English, explicit choice', () {
@@ -67,7 +83,7 @@ void main() {
       final d = Data.withDefaults();
       expect(d.accounts.first.name, 'Personal account');
       expect(d.children(null).first.name, 'Food');
-      expect(d.children(d.children(null).first.id).first.name, 'Supermarket');
+      expect(d.children(d.children(null).first.id).first.name, 'Groceries');
       expect(d.categoryName(null), 'Uncategorized');
       final demo = demoData(DateTime(2026, 11, 13));
       expect(demo.operations.any((o) => o.title == 'Salary' && d.categoryName(o.category) != 'Uncategorized'), true);

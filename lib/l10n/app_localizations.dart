@@ -479,104 +479,176 @@ abstract class AppLocalizations {
   /// Subcategories of default category 1, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Supermarket|Restaurant|Daily shopping'**
+  /// **'Groceries|Restaurants|Bars and cafés|Takeaway'**
   String get defaultCategory1Subs;
 
   /// Default category 2, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Entertainment'**
+  /// **'Home'**
   String get defaultCategory2;
 
   /// Subcategories of default category 2, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Cinema and theater|Nightclub|Bar|Holidays|Concerts|Games|Travel'**
+  /// **'Rent|Mortgage|Condo fees|Electricity|Gas|Water|Internet and landline|Property taxes|Furniture|Maintenance'**
   String get defaultCategory2Subs;
 
   /// Default category 3, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Car'**
+  /// **'Transport'**
   String get defaultCategory3;
 
   /// Subcategories of default category 3, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Fuel|Repairs|Depreciation|Insurance|Inspection|Car wash|Accessories'**
+  /// **'Fuel|Public transport|Taxi|Parking and tolls|Insurance|Road tax and inspection|Maintenance'**
   String get defaultCategory3Subs;
 
   /// Default category 4, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Home'**
+  /// **'Health'**
   String get defaultCategory4;
 
   /// Subcategories of default category 4, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Electricity|Water|Gas|Heating|Rent|Mortgage/loan|Insurance|Internet|TV|Phone|Furniture|Repairs|Cleaning products'**
+  /// **'Doctor visits|Tests and exams|Medicines'**
   String get defaultCategory4Subs;
 
   /// Default category 5, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Clothes'**
+  /// **'Personal care'**
   String get defaultCategory5;
 
   /// Subcategories of default category 5, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Pants|Shoes|Sweaters|Shirts|Jackets|T-shirts|Jewelry|Underwear'**
+  /// **'Hairdresser|Beautician|Cosmetics|Perfumes|Toiletries'**
   String get defaultCategory5Subs;
 
   /// Default category 6, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Electronics'**
+  /// **'Sport'**
   String get defaultCategory6;
 
   /// Subcategories of default category 6, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Computer|Tablet|Phone|TV|Printer|Camera|Games|Accessories'**
+  /// **'Gym|Classes|Equipment|Sportswear|Races and events'**
   String get defaultCategory6Subs;
 
   /// Default category 7, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Health and beauty'**
+  /// **'Clothing'**
   String get defaultCategory7;
 
   /// Subcategories of default category 7, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Cosmetics|Perfumes|Hairdresser|Beautician|Tanning|Medicines|Supplements'**
+  /// **'Clothes|Shoes|Bags and accessories'**
   String get defaultCategory7Subs;
 
   /// Default category 8, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Children'**
+  /// **'Technology'**
   String get defaultCategory8;
 
   /// Subcategories of default category 8, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Toys|Clothes|School|Pocket money'**
+  /// **'Mobile plan|Devices and accessories|Apps and cloud'**
   String get defaultCategory8Subs;
 
   /// Default category 9, created at first run.
   ///
   /// In en, this message translates to:
-  /// **'Work'**
+  /// **'Leisure'**
   String get defaultCategory9;
 
   /// Subcategories of default category 9, separated by |. Keep the same order in every language.
   ///
   /// In en, this message translates to:
-  /// **'Salary|Bonus|Other'**
+  /// **'Cinema and concerts|Subscriptions|Books|Games'**
   String get defaultCategory9Subs;
+
+  /// Default category 10, created at first run.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get defaultCategory10;
+
+  /// Subcategories of default category 10, separated by |. Keep the same order in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Transportation|Accommodation|Activities'**
+  String get defaultCategory10Subs;
+
+  /// Default category 11, created at first run.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get defaultCategory11;
+
+  /// Subcategories of default category 11, separated by |. Keep the same order in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'University fees|Courses|Textbooks|Exams and certifications'**
+  String get defaultCategory11Subs;
+
+  /// Default category 12, created at first run.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get defaultCategory12;
+
+  /// Subcategories of default category 12, separated by |. Keep the same order in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Children|School|Pets'**
+  String get defaultCategory12Subs;
+
+  /// Default category 13, created at first run.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get defaultCategory13;
+
+  /// Subcategories of default category 13, separated by |. Keep the same order in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends|Relatives|Donations'**
+  String get defaultCategory13Subs;
+
+  /// Default category 14, created at first run.
+  ///
+  /// In en, this message translates to:
+  /// **'Banking and investments'**
+  String get defaultCategory14;
+
+  /// Subcategories of default category 14, separated by |. Keep the same order in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank fees|Investment costs|Interest|Dividends and returns'**
+  String get defaultCategory14Subs;
+
+  /// Default category 15, created at first run.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get defaultCategory15;
+
+  /// Subcategories of default category 15, separated by |. Keep the same order in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary|Bonus|Reimbursements'**
+  String get defaultCategory15Subs;
 
   /// No description provided for @demoCreditCard.
   ///

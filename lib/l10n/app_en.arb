@@ -153,73 +153,121 @@
   "@defaultCategory1": {
     "description": "Default category 1, created at first run."
   },
-  "defaultCategory1Subs": "Supermarket|Restaurant|Daily shopping",
+  "defaultCategory1Subs": "Groceries|Restaurants|Bars and cafés|Takeaway",
   "@defaultCategory1Subs": {
     "description": "Subcategories of default category 1, separated by |. Keep the same order in every language."
   },
-  "defaultCategory2": "Entertainment",
+  "defaultCategory2": "Home",
   "@defaultCategory2": {
     "description": "Default category 2, created at first run."
   },
-  "defaultCategory2Subs": "Cinema and theater|Nightclub|Bar|Holidays|Concerts|Games|Travel",
+  "defaultCategory2Subs": "Rent|Mortgage|Condo fees|Electricity|Gas|Water|Internet and landline|Property taxes|Furniture|Maintenance",
   "@defaultCategory2Subs": {
     "description": "Subcategories of default category 2, separated by |. Keep the same order in every language."
   },
-  "defaultCategory3": "Car",
+  "defaultCategory3": "Transport",
   "@defaultCategory3": {
     "description": "Default category 3, created at first run."
   },
-  "defaultCategory3Subs": "Fuel|Repairs|Depreciation|Insurance|Inspection|Car wash|Accessories",
+  "defaultCategory3Subs": "Fuel|Public transport|Taxi|Parking and tolls|Insurance|Road tax and inspection|Maintenance",
   "@defaultCategory3Subs": {
     "description": "Subcategories of default category 3, separated by |. Keep the same order in every language."
   },
-  "defaultCategory4": "Home",
+  "defaultCategory4": "Health",
   "@defaultCategory4": {
     "description": "Default category 4, created at first run."
   },
-  "defaultCategory4Subs": "Electricity|Water|Gas|Heating|Rent|Mortgage/loan|Insurance|Internet|TV|Phone|Furniture|Repairs|Cleaning products",
+  "defaultCategory4Subs": "Doctor visits|Tests and exams|Medicines",
   "@defaultCategory4Subs": {
     "description": "Subcategories of default category 4, separated by |. Keep the same order in every language."
   },
-  "defaultCategory5": "Clothes",
+  "defaultCategory5": "Personal care",
   "@defaultCategory5": {
     "description": "Default category 5, created at first run."
   },
-  "defaultCategory5Subs": "Pants|Shoes|Sweaters|Shirts|Jackets|T-shirts|Jewelry|Underwear",
+  "defaultCategory5Subs": "Hairdresser|Beautician|Cosmetics|Perfumes|Toiletries",
   "@defaultCategory5Subs": {
     "description": "Subcategories of default category 5, separated by |. Keep the same order in every language."
   },
-  "defaultCategory6": "Electronics",
+  "defaultCategory6": "Sport",
   "@defaultCategory6": {
     "description": "Default category 6, created at first run."
   },
-  "defaultCategory6Subs": "Computer|Tablet|Phone|TV|Printer|Camera|Games|Accessories",
+  "defaultCategory6Subs": "Gym|Classes|Equipment|Sportswear|Races and events",
   "@defaultCategory6Subs": {
     "description": "Subcategories of default category 6, separated by |. Keep the same order in every language."
   },
-  "defaultCategory7": "Health and beauty",
+  "defaultCategory7": "Clothing",
   "@defaultCategory7": {
     "description": "Default category 7, created at first run."
   },
-  "defaultCategory7Subs": "Cosmetics|Perfumes|Hairdresser|Beautician|Tanning|Medicines|Supplements",
+  "defaultCategory7Subs": "Clothes|Shoes|Bags and accessories",
   "@defaultCategory7Subs": {
     "description": "Subcategories of default category 7, separated by |. Keep the same order in every language."
   },
-  "defaultCategory8": "Children",
+  "defaultCategory8": "Technology",
   "@defaultCategory8": {
     "description": "Default category 8, created at first run."
   },
-  "defaultCategory8Subs": "Toys|Clothes|School|Pocket money",
+  "defaultCategory8Subs": "Mobile plan|Devices and accessories|Apps and cloud",
   "@defaultCategory8Subs": {
     "description": "Subcategories of default category 8, separated by |. Keep the same order in every language."
   },
-  "defaultCategory9": "Work",
+  "defaultCategory9": "Leisure",
   "@defaultCategory9": {
     "description": "Default category 9, created at first run."
   },
-  "defaultCategory9Subs": "Salary|Bonus|Other",
+  "defaultCategory9Subs": "Cinema and concerts|Subscriptions|Books|Games",
   "@defaultCategory9Subs": {
     "description": "Subcategories of default category 9, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory10": "Travel",
+  "@defaultCategory10": {
+    "description": "Default category 10, created at first run."
+  },
+  "defaultCategory10Subs": "Transportation|Accommodation|Activities",
+  "@defaultCategory10Subs": {
+    "description": "Subcategories of default category 10, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory11": "Education",
+  "@defaultCategory11": {
+    "description": "Default category 11, created at first run."
+  },
+  "defaultCategory11Subs": "University fees|Courses|Textbooks|Exams and certifications",
+  "@defaultCategory11Subs": {
+    "description": "Subcategories of default category 11, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory12": "Family",
+  "@defaultCategory12": {
+    "description": "Default category 12, created at first run."
+  },
+  "defaultCategory12Subs": "Children|School|Pets",
+  "@defaultCategory12Subs": {
+    "description": "Subcategories of default category 12, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory13": "Gifts",
+  "@defaultCategory13": {
+    "description": "Default category 13, created at first run."
+  },
+  "defaultCategory13Subs": "Friends|Relatives|Donations",
+  "@defaultCategory13Subs": {
+    "description": "Subcategories of default category 13, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory14": "Banking and investments",
+  "@defaultCategory14": {
+    "description": "Default category 14, created at first run."
+  },
+  "defaultCategory14Subs": "Bank fees|Investment costs|Interest|Dividends and returns",
+  "@defaultCategory14Subs": {
+    "description": "Subcategories of default category 14, separated by |. Keep the same order in every language."
+  },
+  "defaultCategory15": "Work",
+  "@defaultCategory15": {
+    "description": "Default category 15, created at first run."
+  },
+  "defaultCategory15Subs": "Salary|Bonus|Reimbursements",
+  "@defaultCategory15Subs": {
+    "description": "Subcategories of default category 15, separated by |. Keep the same order in every language."
   },
   "demoCreditCard": "Credit card",
   "demoSavings": "Savings",
